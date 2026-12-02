@@ -2,6 +2,10 @@
 
 Derived from the git history. Newest first.
 
+## v1.22.2
+- Starting Windows (or MWX 7) from the boot menu turns the screen black, as a normal Windows start looks: a black
+  panel stayed over the menu, under Windows' spinner, until Windows had loaded
+
 ## v1.22.1
 - Next to Windows, Windows is also first in the boot menu (it is the one that starts by itself), MWX 7 right under it
 

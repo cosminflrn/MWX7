@@ -4,11 +4,14 @@ title-text: ""
 desktop-image: "background.png"
 desktop-color: "#05102a"
 terminal-font: "Selawik Regular 16"
+# GRUB's text window (shown the moment an entry starts, and for e / c) covers the whole screen: starting an entry turns
+# the screen black. A smaller window left a black panel over the menu, and Windows draws its spinner without clearing
+# the screen, so that panel stayed on the monitor until Windows changed mode (1.22.x, real PC).
 terminal-box: "menu_*.png"
-terminal-left: "25%"
-terminal-top: "52%"
-terminal-width: "50%"
-terminal-height: "34%"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
 terminal-border: "0"
 
 + boot_menu {

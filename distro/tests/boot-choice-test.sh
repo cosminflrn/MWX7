@@ -142,5 +142,14 @@ NO_OSPROBER=1 run_case "no Windows, after an update"          0 "mwx7_armed=1 mw
 NO_OSPROBER=1 run_case "no Windows, 3rd start: back"          0 "mwx7_armed=1 mwx7_tries=2"                   PREVIOUS 1  hidden 'mwx7_tries=2'
 WINFIRST=0 NO_OSPROBER=1 run_case "Windows not found by os-prober" 1 -                                     WINDOWS  10 menu   -
 WINFIRST=0 WINTITLE='Windows Boot Manager (on /dev/sda1)' run_case "Windows under another name" 1 -           MWX7     10 menu   -
+# The theme's text window covers the whole screen, so starting an entry (Windows above all, which never clears the
+# screen) leaves a black screen, not a black panel over the menu.
+THEME="$HERE/../desktop/overlay/usr/share/grub/themes/mwx7/theme.txt"
+tw=$(grep -E '^terminal-(left|top|width|height):' "$THEME" | tr -d '"' | sort | tr '\n' ' ')
+if [ "$tw" = "terminal-height: 100% terminal-left: 0 terminal-top: 0 terminal-width: 100% " ]; then
+  echo "PASS the boot menu's text window covers the whole screen"
+else
+  echo "FAIL the boot menu's text window does not cover the whole screen: $tw"; fails=$((fails + 1))
+fi
 [ $fails = 0 ] && echo "PASS: all boot choices" || echo "FAIL: $fails case(s)"
 exit $((fails > 0))

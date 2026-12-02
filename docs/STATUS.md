@@ -1,6 +1,6 @@
 # MWX 7 — project status
 
-Current: v1.22.1 (update channel and ISO).
+Current: v1.22.2 (update channel and ISO).
 17 Nov 2026: installed on Cosmin's real work PC next to Windows 11 (GTX 1070, 144 Hz monitor) — works; NVIDIA driver in use.
 
 ## Backlog (next, in priority order)
@@ -25,6 +25,8 @@ Current: v1.22.1 (update channel and ISO).
   Win11 on a 256 GB SSD + 1 TB HDD, Secure Boot ON (never ask to disable it; no MOK by default).
 - Monitor: AOC G2590FX, 1920x1080 at 144 Hz, on DisplayPort (input fixed to DP, not Auto). Slow to show a picture
   after power-on or a mode change: avoid extra mode switches (GRUB keeps the firmware's mode, GRUB_GFXMODE=auto).
+  When the picture comes back the monitor shows its own small dark "DP" input label for ~3 s (over the boot menu's
+  title): that is the monitor, not MWX 7. Boot video (2 Dec 2026): power-on to menu ~14 s, Windows desktop ~28 s later.
 - SSD layout (GPT): EFI 200 MB (Windows' and MWX 7's), C: 198 GB NTFS, MWX 7 24.41 GiB btrfs, Windows RE 921 MB.
   Windows must never be at risk.
 - Boot menu (v1.22, his choice): Windows first in the list (06_mwx7_windows), MWX 7 second; switched on → Windows
