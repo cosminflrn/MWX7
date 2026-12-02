@@ -18,6 +18,9 @@ patch() {  # patch FILE MARKER SED-SCRIPT
 # 10_linux appends " GNU/Linux" to every distributor name except the ones in this case pattern. The name has a space,
 # so it must be quoted inside the pattern (unquoted, the whole script is a syntax error and grub-mkconfig fails).
 patch /etc/grub.d/10_linux '"MWX 7"|Ubuntu' 's/^    Ubuntu|Kubuntu|\*GNU\/Linux)$/    "MWX 7"|Ubuntu|Kubuntu|*GNU\/Linux)/'
+# 10_linux: no "Loading Linux …" / "Loading initial ramdisk …" lines on the black screen between the menu and MWX 7's
+# splash (Debian's own switch, on by default in Ubuntu). "Advanced options" entries still print them.
+patch /etc/grub.d/10_linux '^quiet_boot="1"' 's/^quiet_boot="0"$/quiet_boot="1"/'
 # 30_os-prober: Windows gets a plain name and no "(on /dev/...)" suffix.
 patch /etc/grub.d/30_os-prober 'MWX 7: short Windows name' 's|^  LONGNAME="`echo \${OS} \| cut -d .:. -f 2 \| tr .\^. . .`"$|&\n  # MWX 7: short Windows name\n  onstr_off=; case "${LONGNAME}" in Windows*) LONGNAME=Windows; onstr_off=1 ;; esac|; s|^\t  onstr="\$(gettext_printf "(on %s)" "\${DEVICE}")"$|\t  onstr="$(gettext_printf "(on %s)" "${DEVICE}")"; [ -n "${onstr_off:-}" ] \&\& onstr=""|'
 # ...also in its EFI branch (the one a UEFI PC's Windows takes, indented differently): the boot menu starts Windows by

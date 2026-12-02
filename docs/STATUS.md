@@ -1,6 +1,6 @@
 # MWX 7 — project status
 
-Current: v1.22.2 (update channel and ISO).
+Current: v1.22.3 (update channel and ISO).
 17 Nov 2026: installed on Cosmin's real work PC next to Windows 11 (GTX 1070, 144 Hz monitor) — works; NVIDIA driver in use.
 
 ## Backlog (next, in priority order)

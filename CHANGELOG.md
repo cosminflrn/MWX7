@@ -2,6 +2,10 @@
 
 Derived from the git history. Newest first.
 
+## v1.22.3
+- Starting MWX 7 from the boot menu no longer shows "Loading Linux …" and "Loading initial ramdisk …": the screen
+  stays black until MWX 7's start screen ("Advanced options" still show them)
+
 ## v1.22.2
 - Starting Windows (or MWX 7) from the boot menu turns the screen black, as a normal Windows start looks: a black
   panel stayed over the menu, under Windows' spinner, until Windows had loaded

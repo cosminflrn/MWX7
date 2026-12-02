@@ -142,6 +142,25 @@ NO_OSPROBER=1 run_case "no Windows, after an update"          0 "mwx7_armed=1 mw
 NO_OSPROBER=1 run_case "no Windows, 3rd start: back"          0 "mwx7_armed=1 mwx7_tries=2"                   PREVIOUS 1  hidden 'mwx7_tries=2'
 WINFIRST=0 NO_OSPROBER=1 run_case "Windows not found by os-prober" 1 -                                     WINDOWS  10 menu   -
 WINFIRST=0 WINTITLE='Windows Boot Manager (on /dev/sda1)' run_case "Windows under another name" 1 -           MWX7     10 menu   -
+# MWX 7's own entry prints no "Loading Linux …" lines: mwx7-grub-names turns on 10_linux's quiet_boot. Checked on a
+# copy of Debian 13's 10_linux: its switch line and the two messages it guards (Ubuntu's ships with it on already).
+mkdir -p "$W/q"
+cat > "$W/q/10_linux" <<'EOF'
+#! /bin/sh
+quiet_boot="0"
+linux_entry () {
+  if [ x"$quiet_boot" = x0 ] || [ x"$type" != xsimple ]; then
+    message="$(gettext_printf "Loading Linux %s ..." ${version})"
+  fi
+}
+EOF
+GRUBD="$W/q" sh "$HERE/../desktop/overlay/usr/share/mwx7/bin/mwx7-grub-names"
+GRUBD="$W/q" sh "$HERE/../desktop/overlay/usr/share/mwx7/bin/mwx7-grub-names"
+if [ "$(grep -c '^quiet_boot=' "$W/q/10_linux")" = 1 ] && grep -qx 'quiet_boot="1"' "$W/q/10_linux" && sh -n "$W/q/10_linux"; then
+  echo "PASS MWX 7 starts without GRUB's Loading lines"
+else
+  echo "FAIL 10_linux's quiet_boot is not on: $(grep '^quiet_boot=' "$W/q/10_linux")"; fails=$((fails + 1))
+fi
 # The theme's text window covers the whole screen, so starting an entry (Windows above all, which never clears the
 # screen) leaves a black screen, not a black panel over the menu.
 THEME="$HERE/../desktop/overlay/usr/share/grub/themes/mwx7/theme.txt"
