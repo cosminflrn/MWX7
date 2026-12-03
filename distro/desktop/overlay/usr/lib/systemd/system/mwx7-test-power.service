@@ -10,7 +10,7 @@ ConditionCredential=mwx7.test-power
 Type=oneshot
 LoadCredential=mwx7.test-power
 # Waits for the logon screen, then long enough for mwx7-boot-ok.service (15 s), like a person who signs in and restarts.
-ExecStart=/bin/sh -c 'for i in $(seq 300); do pgrep -f mwx7/greeter/greeter.py >/dev/null && break; sleep 2; done; sleep 25; \
+ExecStart=/bin/sh -c 'for i in $(seq 300); do pgrep -f "[m]wx7/greeter/greeter.py" >/dev/null && break; sleep 2; done; sleep 25; \
   case "$(cat %d/mwx7.test-power)" in \
     reboot) systemctl reboot ;; poweroff) systemctl poweroff ;; windows) /usr/share/mwx7/bin/mwx7-bootnext windows ;; esac'
 

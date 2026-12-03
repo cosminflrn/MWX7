@@ -7,9 +7,10 @@ ConditionPathExists=/dev/ttyS0
 [Service]
 Type=oneshot
 # Waits up to 10 minutes for the greeter; silent on a PC where nothing listens on the serial port.
-# Also says what the logon screen runs in: Wayfire (the screen mode kept from the splash), or cage (the fallback: then
-# the end of Wayfire's log follows, to see why).
-ExecStart=/bin/sh -c 'for i in $(seq 300); do pgrep -f mwx7/greeter/greeter.py >/dev/null && { c=cage; pgrep -x wayfire -u _greetd >/dev/null && c=wayfire; echo "MWX7-LOGON-READY in $c" > /dev/ttyS0; [ $c = wayfire ] || { ps -eo user:10,pid,ppid,comm,args | grep -E "greet|wayfire|cage|python" | grep -v grep; ls -la /tmp; sed -n p /tmp/mwx7-greeter.log | tail -n 25; } 2>&1 | sed "s/^/MWX7-GREETER-LOG /" > /dev/ttyS0; exit 0; }; sleep 2; done; exit 0'
+# "[m]wx7": this command line holds the text it looks for, and plain "mwx7/greeter/greeter.py" found this shell itself,
+# so the marker fired before the logon screen existed. Also says what the logon screen runs in: Wayfire (the screen
+# mode kept from the splash), or cage (the fallback: then the end of its log follows, to see why).
+ExecStart=/bin/sh -c 'for i in $(seq 300); do pgrep -f "[m]wx7/greeter/greeter.py" >/dev/null && { c=cage; pgrep -x wayfire -u _greetd >/dev/null && c=wayfire; echo "MWX7-LOGON-READY in $c" > /dev/ttyS0; [ $c = wayfire ] || tail -n 25 /tmp/mwx7-greeter.log 2>&1 | sed "s/^/MWX7-GREETER-LOG /" > /dev/ttyS0; exit 0; }; sleep 2; done; exit 0'
 
 [Install]
 WantedBy=graphical.target
