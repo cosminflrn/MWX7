@@ -1,9 +1,15 @@
 # MWX 7 — project status
 
-Current: v1.22.3 (update channel and ISO).
+Current: v1.22.4 (update channel and ISO).
 17 Nov 2026: installed on Cosmin's real work PC next to Windows 11 (GTX 1070, 144 Hz monitor) — works; NVIDIA driver in use.
 
 ## Backlog (next, in priority order)
+- Real PC (NVIDIA, 3 Dec video): moving a window can leave cream "stair-step" copies of it on the desktop for a second
+  or two until something repaints there. Stale damage on the desktop layer: suspect wlroots buffer age with the NVIDIA
+  driver or the blur/decor plugins' damage. Not seen in CI (software rendering); reproduce on NVIDIA first.
+- Real PC: ~5 s of black between the sign-in screen and the desktop. The sign-in screen (cage) and the session
+  (Wayfire) each set the monitor's mode, then mwx7-refresh switches 60 -> 144 Hz; this AOC takes seconds to show a
+  picture after every mode change. Aim: one mode (1080p 144 Hz) from the sign-in screen to the desktop.
 - Get Apps: "SSL peer certificate or SSH remote key was not OK" from Flathub on the real PC (17 Nov). Check the clock
   (dual boot: Windows keeps local time in the RTC, Linux UTC) and whether the office network inspects TLS with a company
   CA. Fix the dual-boot clock either way (local RTC when Windows is present, or sync on every boot).

@@ -417,10 +417,12 @@ class Setup(Gtk.Application):
         self.kbds = keyboards()
         kbd = Gtk.DropDown.new_from_strings([k[0] for k in self.kbds])
         kbd.set_enable_search(True)
+        kbd.set_search_match_mode(Gtk.StringFilterMatchMode.SUBSTRING)  # "buch" finds Europe/Bucharest
         kbd.set_expression(Gtk.PropertyExpression.new(Gtk.StringObject, None, 'string'))
         self.zones = timezones()
         tz = Gtk.DropDown.new_from_strings([z.replace('_', ' ') for z in self.zones])
         tz.set_enable_search(True)
+        tz.set_search_match_mode(Gtk.StringFilterMatchMode.SUBSTRING)  # "buch" finds Europe/Bucharest
         tz.set_expression(Gtk.PropertyExpression.new(Gtk.StringObject, None, 'string'))
 
         def pick_kbd(layout, variant):

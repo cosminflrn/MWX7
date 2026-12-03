@@ -2,6 +2,10 @@
 
 Derived from the git history. Newest first.
 
+## v1.22.4
+- Time zone, keyboard, font and app lists find what you type anywhere in a name: "buch" finds Europe/Bucharest
+  (Settings and setup; before, only the start of the name matched)
+
 ## v1.22.3
 - Starting MWX 7 from the boot menu no longer shows "Loading Linux …" and "Loading initial ramdisk …": the screen
   stays black until MWX 7's start screen ("Advanced options" still show them)

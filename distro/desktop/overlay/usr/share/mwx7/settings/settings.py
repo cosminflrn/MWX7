@@ -2211,6 +2211,7 @@ class Settings(Gtk.Application):
         model = Gtk.StringList.new(zones)
         dd = Gtk.DropDown(model=model)
         dd.set_enable_search(True)
+        dd.set_search_match_mode(Gtk.StringFilterMatchMode.SUBSTRING)  # "buch" finds Europe/Bucharest
         dd.set_expression(Gtk.PropertyExpression.new(Gtk.StringObject, None, 'string'))
         if cur in zones:
             dd.set_selected(zones.index(cur))
@@ -2492,6 +2493,7 @@ link, link:visited { color: #66ccff; }
         cur = self.system_lang()
         dd = Gtk.DropDown.new_from_strings([label(l) for l in names])
         dd.set_enable_search(True)
+        dd.set_search_match_mode(Gtk.StringFilterMatchMode.SUBSTRING)  # "buch" finds Europe/Bucharest
         dd.set_selected(names.index(cur) if cur in names else 0)
 
         def on_lang(d, _p):
@@ -2515,6 +2517,7 @@ link, link:visited { color: #66ccff; }
         fmt_names = [''] + names
         fdd = Gtk.DropDown.new_from_strings(['Same as the language'] + [label(l) for l in names])
         fdd.set_enable_search(True)
+        fdd.set_search_match_mode(Gtk.StringFilterMatchMode.SUBSTRING)  # "buch" finds Europe/Bucharest
         fcur = self.read_region()
         fdd.set_selected(fmt_names.index(fcur) if fcur in fmt_names else 0)
         example = note('')
@@ -2631,6 +2634,7 @@ link, link:visited { color: #66ccff; }
         keys = sorted(names, key=lambda k: (names[k].lower(), k))
         add = Gtk.DropDown.new_from_strings([names[k] for k in keys])
         add.set_enable_search(True)
+        add.set_search_match_mode(Gtk.StringFilterMatchMode.SUBSTRING)  # "buch" finds Europe/Bucharest
         add.set_selected(keys.index(('ro', 'std')) if ('ro', 'std') in keys else 0)
         addb = Gtk.Button(label='Add layout')
 
