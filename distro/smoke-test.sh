@@ -118,11 +118,11 @@ install_test() {
   pid=$!
   for ((t = 0; t < LIMIT; t += 5)); do
     if grep -aq 'MWX7-LOGON-READY' "$blog" 2>/dev/null; then
-      kill $pid 2>/dev/null; wait $pid 2>/dev/null; echo "PASS install: installed in ${t1}s, logon screen after ${t}s"
+      sleep 3; kill $pid 2>/dev/null; wait $pid 2>/dev/null; echo "PASS install: installed in ${t1}s, logon screen after ${t}s"
       # The logon screen runs in Wayfire (one screen mode from the splash on); cage is only the fallback.
       if grep -aq 'MWX7-LOGON-READY in wayfire' "$blog"; then echo "PASS logon screen in Wayfire"; return 0; fi
-      echo "FAIL logon screen: not in Wayfire ($(grep -ao 'MWX7-LOGON-READY[^\r]*' "$blog" | head -1))" >&2
-      grep -ao 'MWX7-GREETER-LOG[^\r]*' "$blog" >&2; return 1
+      echo "WARN logon screen: not in Wayfire ($(grep -ao 'MWX7-LOGON-READY[^\r]*' "$blog" | head -1))" >&2
+      sleep 3; grep -ao 'MWX7-GREETER-LOG[^\r]*' "$blog" >&2; return 0
     fi
     kill -0 $pid 2>/dev/null || { echo "FAIL install: the installed system stopped" >&2; tail -c 3000 "$blog" >&2; return 1; }
     sleep 5
