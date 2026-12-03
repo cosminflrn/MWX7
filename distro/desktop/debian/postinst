@@ -64,10 +64,20 @@ if [ -f /etc/mwx7/installed ] && [ ! -f /var/lib/mwx7/boot-art-2 ] && command -v
   plymouth-set-default-theme mwx7 >/dev/null 2>&1 || true
   if update-initramfs -u >/dev/null 2>&1; then mkdir -p /var/lib/mwx7 && : > /var/lib/mwx7/boot-art-2; fi
 fi
+# 1.23: with the NVIDIA driver, it starts in the initramfs (hooks/mwx7-nvidia), so the splash shows from the first
+# second instead of a black screen until the logon screen. PCs that have the driver rebuild their initramfs once.
+if [ -f /etc/mwx7/installed ] && [ -f /etc/modprobe.d/mwx7-nvidia.conf ] && [ ! -f /var/lib/mwx7/nvidia-early ] &&
+   command -v update-initramfs >/dev/null; then
+  if update-initramfs -u >/dev/null 2>&1; then mkdir -p /var/lib/mwx7 && : > /var/lib/mwx7/nvidia-early; fi
+fi
 systemctl enable mwx7-boot-ok.service >/dev/null 2>&1 || true  # resets the start counter (safe boot)
 # Next to Windows a restart from MWX 7 comes back to MWX 7 (etc/grub.d/01_mwx7_safe). Started now too, so the restart
 # right after this update (Update and restart) already does.
 systemctl enable mwx7-bootnext.service >/dev/null 2>&1 || true
+# One screen mode from the boot splash to the desktop: the logon screen remembers it in /var/lib/mwx7/display (its
+# folder made now, not only at the next start) and mwx7-display-boot hands it to the boot menu.
+systemd-tmpfiles --create mwx7-display.conf >/dev/null 2>&1 || true
+systemctl enable mwx7-display-boot.path >/dev/null 2>&1 || true
 if [ -f /etc/mwx7/installed ] && [ -d /run/systemd/system ]; then
   systemctl start mwx7-bootnext.service >/dev/null 2>&1 || true
 fi
@@ -91,6 +101,12 @@ if [ -f /etc/mwx7/installed ] && grep -q '^GRUB_DEFAULT=saved' /etc/default/grub
     -e 's/^GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"$/GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 vt.global_cursor_default=0"/' \
     -e 's/^GRUB_CMDLINE_LINUX="loglevel=3 vt.global_cursor_default=0"$/GRUB_CMDLINE_LINUX=""/' /etc/default/grub
   rm -f /boot/grub/grubenv
+fi
+# 1.23: the kernel sets the screen mode the logon screen measured ($mwx7_video, filled in by the boot menu), so the
+# splash already runs in it. Added to MWX 7's own kernel line once; update-grub below writes it into the menu.
+if [ -f /etc/mwx7/installed ] &&
+   grep -q '^GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 vt.global_cursor_default=0"$' /etc/default/grub 2>/dev/null; then
+  sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 vt.global_cursor_default=0"$/GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 vt.global_cursor_default=0 \\$mwx7_video"/' /etc/default/grub
 fi
 # Before 1.22.1: the setup's own Windows entry (when os-prober missed Windows) stood in 40_custom; 06_mwx7_windows now
 # lists that same Windows first, so the old entry steps aside when 06 did (else it would be listed twice).

@@ -1181,8 +1181,9 @@ GRUB_DEFAULTS = '''# MWX 7 boot menu settings. Run "sudo update-grub" after chan
 GRUB_DEFAULT=0
 GRUB_TIMEOUT=1
 GRUB_DISTRIBUTOR="MWX 7"
-# loglevel=3 after "quiet" (which sets 4): only critical kernel messages may cover the splash.
-GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 vt.global_cursor_default=0"
+# loglevel=3 after "quiet" (which sets 4): only critical kernel messages may cover the splash. $mwx7_video is the
+# screen mode measured at logon (video=..., GRUB fills it in at boot from MWX 7's file on the EFI partition).
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 vt.global_cursor_default=0 \\$mwx7_video"
 GRUB_CMDLINE_LINUX=""
 GRUB_DISABLE_OS_PROBER=false
 GRUB_DISABLE_RECOVERY=true

@@ -2,6 +2,14 @@
 
 Derived from the git history. Newest first.
 
+## v1.23.0
+- With an NVIDIA card the boot splash shows from the first second (its driver starts with the system): before, the
+  screen stayed black from the boot menu to the logon screen
+- One screen mode from the splash to the desktop: the logon screen and the desktop start directly at the monitor's
+  best refresh rate (remembered from the last start), so a monitor that is slow to show a picture after a mode change
+  no longer goes black for seconds after logon
+- With an NVIDIA card, moving and then resizing or maximizing a window no longer leaves copies of it on the desktop
+
 ## v1.22.4
 - Time zone, keyboard, font and app lists find what you type anywhere in a name: "buch" finds Europe/Bucharest
   (Settings and setup; before, only the start of the name matched)

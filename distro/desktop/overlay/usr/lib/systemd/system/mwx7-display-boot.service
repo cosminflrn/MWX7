@@ -1,0 +1,10 @@
+[Unit]
+Description=MWX 7: the boot splash uses the screen mode the logon screen measured
+Documentation=file:/usr/share/mwx7/bin/mwx7-display-boot
+RequiresMountsFor=/boot/efi
+ConditionPathExists=/etc/mwx7/installed
+ConditionPathExists=/sys/firmware/efi
+
+[Service]
+Type=oneshot
+ExecStart=/usr/share/mwx7/bin/mwx7-display-boot

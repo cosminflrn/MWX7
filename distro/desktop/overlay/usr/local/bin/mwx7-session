@@ -68,9 +68,13 @@ for drv in /sys/class/drm/card*/device/driver; do
   # Debian 13's driver (550) handles the hardware cursor plane; the older ones that made it flicker are not shipped.
   if [ "$(basename "$(readlink -f "$drv")")" = nvidia ]; then
     export GBM_BACKEND=nvidia-drm __GLX_VENDOR_LIBRARY_NAME=nvidia
+    # Every frame is drawn whole (-R). With only the changed parts redrawn, moving then maximizing or resizing a window
+    # left cream copies of it on the desktop for seconds on the real PC (GTX 1070, 550): parts the driver's buffers
+    # never got back. A whole 1080p frame is nothing for the card, and frames are only drawn when something changes.
+    FULL=-R
   fi
 done
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
-  exec dbus-run-session -- wayfire -c "$CONF/wayfire.ini" > "$LOG" 2>&1
+  exec dbus-run-session -- wayfire ${FULL:-} -c "$CONF/wayfire.ini" > "$LOG" 2>&1
 fi
-exec wayfire -c "$CONF/wayfire.ini" > "$LOG" 2>&1
+exec wayfire ${FULL:-} -c "$CONF/wayfire.ini" > "$LOG" 2>&1

@@ -1,0 +1,44 @@
+#!/bin/sh
+# MWX 7: the NVIDIA driver starts in the initramfs ("early KMS"), so the boot splash has the real screen from the first
+# second. Debian's splash only brings the kernel's own graphics drivers into the initramfs; with NVIDIA's driver loading
+# later from the disk, the splash had no screen to draw on and the real PC stayed black from the boot menu to the logon
+# screen (~20 s). Only when MWX 7 set the driver up (its modprobe file) and the module is built for this kernel.
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in
+  prereqs) prereqs; exit 0 ;;
+esac
+. /usr/share/initramfs-tools/hook-functions
+
+[ -f /etc/modprobe.d/mwx7-nvidia.conf ] || exit 0
+modinfo -k "${version}" nvidia-current-drm >/dev/null 2>&1 || exit 0
+
+# Debian names the modules nvidia-current*; its rules in /etc/modprobe.d (links into /etc/nvidia/current) turn
+# "nvidia-drm" into them, and ours add modeset=1 fbdev=1. The same rules inside, so the module loads exactly as later.
+for f in /etc/modprobe.d/nvidia*.conf /etc/modprobe.d/mwx7-nvidia.conf; do
+  [ -e "$f" ] || continue
+  mkdir -p "${DESTDIR}/etc/modprobe.d"
+  cp -L "$f" "${DESTDIR}/etc/modprobe.d/"
+done
+# The driver lists its GSP firmware (~60 MB), which only cards from Turing on (RTX 20, GTX 16: device ids 0x1e00 and
+# up) use. When this PC's NVIDIA cards are all older (the real PC's GTX 1070 is 0x1b81) the modules are copied without
+# it (initramfs-tools adds a queued module's firmware after the hooks, so it cannot be taken out afterwards) and the
+# initramfs stays small enough to load fast. With no NVIDIA card visible (a chroot, a VM) it comes along, to be safe.
+newest=0
+for d in "${MWX7_SYS:-/sys}"/bus/pci/devices/*; do  # MWX7_SYS: a test hook
+  [ "$(cat "$d/vendor" 2>/dev/null)" = 0x10de ] || continue
+  case "$(cat "$d/class" 2>/dev/null)" in 0x03*) ;; *) continue ;; esac
+  id=$(( $(cat "$d/device" 2>/dev/null || echo 0) ))
+  [ "$id" -gt "$newest" ] && newest=$id
+done
+if [ "$newest" -gt 0 ] && [ "$newest" -lt $((0x1e00)) ]; then
+  manual_add_modules drm drm_kms_helper drm_ttm_helper video
+  for m in nvidia-current nvidia-current-modeset nvidia-current-drm; do
+    copy_file module "$(modinfo -k "${version}" -n "$m")" || exit 0
+  done
+else
+  manual_add_modules nvidia-current nvidia-current-modeset nvidia-current-drm
+fi
+# Loaded with the other modules at the start of the initramfs (a missing card or a refused signature only logs a
+# line: the system then starts as before, the driver loading later from the disk).
+echo nvidia-drm >> "${DESTDIR}/conf/modules"

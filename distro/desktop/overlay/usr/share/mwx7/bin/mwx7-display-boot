@@ -1,0 +1,27 @@
+#!/bin/sh
+# The screen mode the kernel sets at boot: mwx7_video in MWX 7's boot menu file on the EFI partition, which
+# etc/grub.d/01_mwx7_safe puts on the kernel line (video=NAME:WxH@HZ). Taken from the first screen the logon screen
+# measured (/var/lib/mwx7/display/modes, mwx7-refresh --greeter), so the boot splash already runs in the mode the
+# logon screen and the desktop use, and the monitor keeps one mode from the splash to the desktop.
+# Root only (mwx7-display-boot.path runs it when the logon screen writes a new mode). Harmless when it cannot work:
+# no EFI partition or no grub-editenv means it does nothing; a malformed line unsets the value.
+ENV=${MWX7_ENV:-/boot/efi/EFI/MWX7/mwx7.env}  # MWX7_ENV, MWX7_MODES: test hooks
+MODES=${MWX7_MODES:-/var/lib/mwx7/display/modes}
+[ -n "${MWX7_ENV:-}" ] || { [ -d /sys/firmware/efi ] && [ -d /boot/efi/EFI/MWX7 ]; } || exit 0
+command -v grub-editenv >/dev/null || exit 0
+want=
+read -r name mode < "$MODES" 2>/dev/null || true
+case "$name" in *[!A-Za-z0-9-]*|'') name= ;; esac
+if [ -n "$name" ] && expr "$mode" : '[0-9]\{3,5\}x[0-9]\{3,5\}@[0-9]\{4,7\}$' >/dev/null; then
+  # The kernel takes whole hertz and matches them against each mode's rounded rate (143.981 Hz is "144").
+  hz=$(( (${mode#*@} + 500) / 1000 ))
+  want="video=$name:${mode%@*}@$hz"
+fi
+[ -f "$ENV" ] || grub-editenv "$ENV" create || exit 0
+have=$(grub-editenv "$ENV" list 2>/dev/null | sed -n 's/^mwx7_video=//p')
+[ "$have" = "$want" ] && exit 0
+if [ -n "$want" ]; then
+  grub-editenv "$ENV" set "mwx7_video=$want"
+else
+  grub-editenv "$ENV" unset mwx7_video
+fi

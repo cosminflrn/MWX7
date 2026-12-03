@@ -1,15 +1,15 @@
 # MWX 7 — project status
 
-Current: v1.22.4 (update channel and ISO).
+Current: v1.23.0 (update channel and ISO).
 17 Nov 2026: installed on Cosmin's real work PC next to Windows 11 (GTX 1070, 144 Hz monitor) — works; NVIDIA driver in use.
 
 ## Backlog (next, in priority order)
-- Real PC (NVIDIA, 3 Dec video): moving a window can leave cream "stair-step" copies of it on the desktop for a second
-  or two until something repaints there. Stale damage on the desktop layer: suspect wlroots buffer age with the NVIDIA
-  driver or the blur/decor plugins' damage. Not seen in CI (software rendering); reproduce on NVIDIA first.
-- Real PC: ~5 s of black between the sign-in screen and the desktop. The sign-in screen (cage) and the session
-  (Wayfire) each set the monitor's mode, then mwx7-refresh switches 60 -> 144 Hz; this AOC takes seconds to show a
-  picture after every mode change. Aim: one mode (1080p 144 Hz) from the sign-in screen to the desktop.
+- Confirm on the real PC after v1.23 (boot video): splash visible right after the boot menu; no black gap between the
+  logon screen and the desktop; no window leftovers. The first start after the update still re-syncs the monitor once
+  (the logon screen measures 144 Hz); from the second start the kernel sets it (mwx7_video in mwx7.env).
+- Boot menu arrow keys lag on the real PC: Debian's signed GRUB (Secure Boot) redraws a key press into a full-screen
+  copy through the card's firmware (efi_gop swap_buffers blits all 1920x1080), slow on the GTX 1070's GOP. Only a lower
+  GRUB resolution would help, at the cost of a mode change (monitor re-sync) before the menu. Decision pending.
 - Get Apps: "SSL peer certificate or SSH remote key was not OK" from Flathub on the real PC (17 Nov). Check the clock
   (dual boot: Windows keeps local time in the RTC, Linux UTC) and whether the office network inspects TLS with a company
   CA. Fix the dual-boot clock either way (local RTC when Windows is present, or sync on every boot).

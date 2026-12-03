@@ -34,7 +34,8 @@ EOF
   # Windows first (06_mwx7_windows), or after MWX 7 where os-prober lists it (WINFIRST=0)
   local wline; wline="menuentry '${WINTITLE:-Windows}' --id mwx7-windows { echo \"STARTED WINDOWS\"; halt }"
   [ "${WINFIRST:-1}" = 1 ] && echo "$wline"
-  echo "menuentry 'MWX 7' --id gnulinux-simple-test { echo \"STARTED MWX7\"; halt }"
+  # The kernel line's screen mode, as 10_linux writes it: GRUB fills $mwx7_video in at boot (01_mwx7_safe exports it).
+  echo "menuentry 'MWX 7' --id gnulinux-simple-test { echo \"VIDEO=[\$mwx7_video]\"; echo \"STARTED MWX7\"; halt }"
   [ "${WINFIRST:-1}" = 1 ] || echo "$wline"
   echo "menuentry 'Repair MWX 7' --id mwx7-repair { echo \"STARTED REPAIR\"; halt }"
   echo "menuentry 'MWX 7 (previous version)' --id mwx7-previous { echo \"STARTED PREVIOUS\"; halt }"
@@ -106,6 +107,9 @@ run_case() {
   if mcopy -n -i "$img" ::EFI/MWX7/mwx7.env "$W/env.out" 2>/dev/null; then envnow=$(grub-editenv "$W/env.out" list); fi
   rm -f "$W/env.out"
   [ "$got" = "$want" ] && [ "$time" = "$wtime" ] && [ "$style" = "$wstyle" ] || ok=0
+  if [ -n "${VIDEO+x}" ]; then
+    tr -d '\r' < "$log" | grep -aqF "VIDEO=[$VIDEO]" || { ok=0; echo "  kernel line got: $(tr -d '\r' < "$log" | grep -ao 'VIDEO=\[[^]]*\]' | tail -1) (want VIDEO=[$VIDEO])"; }
+  fi
   if [ "$after" != - ]; then
     local IFS=';' l
     for l in $after; do
@@ -138,6 +142,10 @@ NO_OSPROBER=1 run_case "no Windows: as before"                0 -               
 NO_OSPROBER=1 run_case "no Windows, restart"                  0 "mwx7_next=mwx7"                              MWX7     1  hidden '!mwx7_next'
 NO_OSPROBER=1 run_case "Windows on another disk, Restart to Windows" 0 "mwx7_next=windows" WINDOWS 1 hidden '!mwx7_next'
 WINFIRST=0 WINTITLE=Other NO_OSPROBER=1 run_case "Windows gone, stale Restart to Windows" 0 "mwx7_next=windows" MWX7 1 hidden '!mwx7_next'
+# The screen mode measured at logon reaches MWX 7's kernel line, with and without Windows; none set: nothing added.
+VIDEO="video=DP-1:1920x1080@144" run_case "screen mode on the kernel line" 1 "mwx7_next=mwx7 mwx7_video=video=DP-1:1920x1080@144" MWX7 1 hidden 'mwx7_video=video=DP-1:1920x1080@144;!mwx7_next'
+VIDEO="video=HDMI-A-1:2560x1440@165" NO_OSPROBER=1 run_case "screen mode, no Windows" 0 "mwx7_video=video=HDMI-A-1:2560x1440@165" MWX7 1 hidden -
+VIDEO="" NO_OSPROBER=1 run_case "no screen mode recorded" 0 "mwx7_next=mwx7" MWX7 1 hidden -
 NO_OSPROBER=1 run_case "no Windows, after an update"          0 "mwx7_armed=1 mwx7_tries=0"                   MWX7     1  hidden 'mwx7_tries=1'
 NO_OSPROBER=1 run_case "no Windows, 3rd start: back"          0 "mwx7_armed=1 mwx7_tries=2"                   PREVIOUS 1  hidden 'mwx7_tries=2'
 WINFIRST=0 NO_OSPROBER=1 run_case "Windows not found by os-prober" 1 -                                     WINDOWS  10 menu   -

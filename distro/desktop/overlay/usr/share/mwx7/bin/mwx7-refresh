@@ -1,25 +1,84 @@
 #!/usr/bin/python3
-# Switches every screen to its highest refresh rate at the current resolution, once per login. Monitors often start
-# on a 60 Hz mode even when they can do 144 Hz. Screens whose mode was chosen in Settings -> Display are left alone.
+"""Every screen at its highest refresh rate at the current resolution. Monitors often start on a 60 Hz mode even when
+they can do 144 Hz, and some (the real PC's AOC) show nothing for seconds after every mode change, so the best mode is
+also remembered, and the next start uses it from the first frame instead of switching:
+
+  mwx7-refresh            in the desktop (Wayfire autostart): switches what still needs it and writes the mode into
+                          the person's wayfire.ini, so the next login starts in it. Screens whose mode was chosen in
+                          Settings -> Display are left alone; modes this script wrote itself (auto-modes) are not a
+                          choice and follow the screen (another monitor on the same port).
+  mwx7-refresh --greeter  on the logon screen: switches what still needs it and writes MODES, from which the logon
+                          screen starts next time (mwx7-greeter-session) and the kernel sets the mode at boot, so the
+                          splash already has it (mwx7-display-boot, through the boot menu).
+"""
 import json
 import os
 import re
 import subprocess
+import sys
+
+MODES = '/var/lib/mwx7/display/modes'   # one line per screen: NAME WIDTHxHEIGHT@MILLIHERTZ
 
 
-def chosen_outputs():
-    """Outputs that have a mode in the user's wayfire.ini, which is where Settings records the person's choice."""
-    path = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'mwx7', 'wayfire.ini')
-    names = set()
+def conf_dir():
+    return os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'mwx7')
+
+
+def read_lines(path):
+    try:
+        return open(path).read().splitlines()
+    except OSError:
+        return []
+
+
+def parse_modes(lines):
+    """{name: 'WxH@mHz'} from MODES/auto-modes lines; anything malformed is skipped."""
+    out = {}
+    for line in lines:
+        m = re.fullmatch(r'([A-Za-z0-9_.-]{1,32}) (\d{3,5}x\d{3,5}@\d{4,7})', line.strip())
+        if m:
+            out[m.group(1)] = m.group(2)
+    return out
+
+
+def ini_modes(text):
+    """{output name: mode} for every [output:NAME] section of a wayfire.ini that has a mode."""
+    out = {}
     section = ''
-    for line in open(path):
+    for line in text.splitlines():
         line = line.strip()
         m = re.match(r'\[(.*)\]$', line)
         if m:
             section = m.group(1)
-        elif section.startswith('output:') and re.match(r'mode\s*=\s*\S', line):
-            names.add(section[len('output:'):])
-    return names
+            continue
+        m = re.match(r'mode\s*=\s*(\S+)', line)
+        if m and section.startswith('output:'):
+            out[section[len('output:'):]] = m.group(1)
+    return out
+
+
+def ini_set_mode(text, name, mode):
+    """The ini text with [output:NAME] mode = MODE (the section added at the end when missing)."""
+    lines = text.split('\n')
+    head = f'[output:{name}]'
+    try:
+        start = next(i for i, l in enumerate(lines) if l.strip() == head)
+    except StopIteration:
+        return text.rstrip('\n') + f'\n\n{head}\nmode = {mode}\n'
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].strip().startswith('[')), len(lines))
+    for i in range(start + 1, end):
+        if re.match(r'\s*mode\s*=', lines[i]):
+            lines[i] = f'mode = {mode}'
+            return '\n'.join(lines)
+    lines.insert(start + 1, f'mode = {mode}')
+    return '\n'.join(lines)
+
+
+def write_atomic(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + '.tmp', 'w') as f:
+        f.write(text)
+    os.replace(path + '.tmp', path)
 
 
 def nouveau():
@@ -32,31 +91,68 @@ def nouveau():
     return False
 
 
-def main():
-    cap = 61.0 if nouveau() else 1e9
-    try:
-        skip = chosen_outputs()
-    except OSError:
-        skip = set()
-    out = subprocess.run(['wlr-randr', '--json'], capture_output=True, text=True, timeout=10).stdout
-    for o in json.loads(out or '[]'):
-        if not o.get('enabled') or o.get('name') in skip:
+def best_modes(outputs, cap):
+    """[(name, current mode dict, best mode dict)] for every enabled screen: the highest refresh rate at the current
+    resolution, at most `cap` Hz."""
+    out = []
+    for o in outputs:
+        if not o.get('enabled'):
             continue
         modes = o.get('modes', [])
         cur = next((m for m in modes if m.get('current')), None)
         if not cur:
             continue
         same = [m for m in modes if m['width'] == cur['width'] and m['height'] == cur['height'] and m['refresh'] <= cap]
-        if not same:
-            continue
-        best = max(same, key=lambda m: m['refresh'])
-        if cur['refresh'] > cap or best['refresh'] > cur['refresh'] + 0.01:
-            subprocess.run(['wlr-randr', '--output', o['name'], '--mode',
-                            f"{best['width']}x{best['height']}@{best['refresh']:.3f}Hz"],
-                           capture_output=True, timeout=10)
+        if same:
+            out.append((o['name'], cur, max(same, key=lambda m: m['refresh'])))
+    return out
 
 
-try:
-    main()
-except Exception:  # never disturb the login over a cosmetic tweak
-    pass
+def mode_text(m):
+    return f"{m['width']}x{m['height']}@{int(round(m['refresh'] * 1000))}"
+
+
+def switch(name, cur, best, cap):
+    if cur['refresh'] > cap or best['refresh'] > cur['refresh'] + 0.01:
+        subprocess.run(['wlr-randr', '--output', name, '--mode',
+                        f"{best['width']}x{best['height']}@{best['refresh']:.3f}Hz"], capture_output=True, timeout=10)
+
+
+def main(greeter):
+    cap = 61.0 if nouveau() else 1e9
+    out = subprocess.run(['wlr-randr', '--json'], capture_output=True, text=True, timeout=10).stdout
+    screens = best_modes(json.loads(out or '[]'), cap)
+    if greeter:
+        for name, cur, best in screens:
+            switch(name, cur, best, cap)
+        text = ''.join(f'{name} {mode_text(best)}\n' for name, _cur, best in screens)
+        if screens and text != '\n'.join(read_lines(MODES)) + '\n':
+            write_atomic(MODES, text)
+        return
+    ini_path = os.path.join(conf_dir(), 'wayfire.ini')
+    auto_path = os.path.join(conf_dir(), 'auto-modes')
+    try:
+        ini = open(ini_path).read()
+    except OSError:
+        ini = None
+    auto = parse_modes(read_lines(auto_path))
+    in_ini = ini_modes(ini or '')
+    new_ini, new_auto = ini, dict(auto)
+    for name, cur, best in screens:
+        if name in in_ini and in_ini[name] != auto.get(name):
+            continue  # chosen in Settings -> Display
+        switch(name, cur, best, cap)
+        if new_ini is not None and in_ini.get(name) != mode_text(best):
+            new_ini = ini_set_mode(new_ini, name, mode_text(best))
+        new_auto[name] = mode_text(best)
+    if new_auto != auto:
+        write_atomic(auto_path, ''.join(f'{n} {m}\n' for n, m in sorted(new_auto.items())))
+    if new_ini is not None and new_ini != ini:
+        write_atomic(ini_path, new_ini)
+
+
+if __name__ == '__main__':
+    try:
+        main('--greeter' in sys.argv[1:])
+    except Exception:  # never disturb the login over a cosmetic tweak
+        pass

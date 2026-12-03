@@ -1,13 +1,67 @@
 #!/bin/sh
-# The MWX 7 logon screen: greetd runs this as its own unprivileged user. cage shows exactly one program full screen and
+# The MWX 7 logon screen: greetd runs this as its own unprivileged user. It shows exactly one program full screen and
 # ends when it does, which is when the logon succeeded and greetd starts the person's desktop.
+#
+# It runs in Wayfire, the desktop's compositor, started directly in the screen mode remembered from the last start
+# (/var/lib/mwx7/display/modes, written by mwx7-refresh --greeter): the monitor keeps one mode from the boot splash to
+# the desktop. cage, which ran it before, always takes the monitor's "preferred" mode (often 60 Hz): the desktop then
+# switched to 144 Hz after logon, and the real PC's monitor showed black for ~5 s at every mode change. cage stays the
+# fallback when Wayfire cannot start.
 export XDG_SESSION_TYPE=wayland
 export WLR_RENDERER_ALLOW_SOFTWARE=1
-export WLR_NO_HARDWARE_CURSORS=1
 # The CPU renderer draws the same everywhere; the logon screen has nothing that needs a GPU.
 export GSK_RENDERER=cairo
 export GDK_BACKEND=wayland
 # The password is typed in the keyboard layout chosen at installation.
 [ -r /etc/default/keyboard ] && . /etc/default/keyboard
 export XKB_DEFAULT_LAYOUT="${XKBLAYOUT:-us}" XKB_DEFAULT_VARIANT="${XKBVARIANT:-}"
-exec cage -s -d -- /usr/bin/python3 /usr/share/mwx7/greeter/greeter.py > /tmp/mwx7-greeter.log 2>&1
+GREETER="${MWX7_GREETER:-/usr/bin/python3 /usr/share/mwx7/greeter/greeter.py}"  # MWX7_GREETER: a test hook
+LOG=/tmp/mwx7-greeter.log
+for drv in /sys/class/drm/card*/device/driver; do
+  case "$(basename "$(readlink -f "$drv")")" in
+    nvidia) export GBM_BACKEND=nvidia-drm __GLX_VENDOR_LIBRARY_NAME=nvidia ;;
+    vmwgfx) export WLR_NO_HARDWARE_CURSORS=1 WLR_DRM_NO_ATOMIC=1 ;;
+  esac
+done
+
+cage_fallback() {
+  export WLR_NO_HARDWARE_CURSORS=1
+  exec cage -s -d -- $GREETER >> "$LOG" 2>&1
+}
+command -v wayfire >/dev/null || cage_fallback
+
+RUN=$(mktemp -d /tmp/mwx7-greeter.XXXXXX) || cage_fallback
+INI="$RUN/wayfire.ini"
+{
+  echo '[core]'
+  echo 'plugins = autostart'
+  echo 'xwayland = false'
+  # The splash's darkest blue, behind the logon screen's first frame.
+  echo 'background_color = 0.02 0.06 0.16 1.0'
+  echo '[input]'
+  echo "xkb_layout = ${XKBLAYOUT:-us}"
+  echo "xkb_variant = ${XKBVARIANT:-}"
+  echo '[autostart]'
+  echo 'autostart_wf_shell = false'
+  # Best refresh rate (only switches when the remembered mode is missing or stale), then remembers it.
+  echo 'refresh = /usr/share/mwx7/bin/mwx7-refresh --greeter'
+  # When the logon screen ends (the person logged on), Wayfire ends too and greetd starts the desktop.
+  echo "greeter = sh -c 'touch $RUN/started; $GREETER; kill \$(cat $RUN/pid)'"
+  # The remembered mode of each screen, from the first frame.
+  while read -r name mode; do
+    case "$name" in *[!A-Za-z0-9_.-]*|'') continue ;; esac
+    case "$mode" in *[!0-9x@]*|'') continue ;; esac
+    printf '[output:%s]\nmode = %s\n' "$name" "$mode"
+  done < /var/lib/mwx7/display/modes 2>/dev/null
+} > "$INI"
+
+START=$(date +%s)
+wayfire -c "$INI" > "$LOG" 2>&1 &
+echo $! > "$RUN/pid"
+wait $!
+# Wayfire that never showed the logon screen (no GPU it can use, a broken config): the logon screen comes up in cage.
+if [ ! -f "$RUN/started" ] && [ $(( $(date +%s) - START )) -lt 15 ]; then
+  rm -rf "$RUN"
+  cage_fallback
+fi
+rm -rf "$RUN"

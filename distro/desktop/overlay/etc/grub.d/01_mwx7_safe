@@ -15,6 +15,9 @@
 #    screen is up. While the counter is armed, mwx7_next=mwx7 is kept, so a start that hangs is retried in MWX 7 (and
 #    then goes back to the previous version) instead of landing in Windows. Next to Windows only the starts that go to
 #    MWX 7 by themselves (mwx7_next=mwx7) count: a start that defaults to Windows never moves the counter.
+# 3. mwx7_video: the screen mode the kernel sets at boot ("video=DP-1:1920x1080@144", written by mwx7-display-boot from
+#    what the logon screen measured), so the splash, the logon screen and the desktop share one mode and the monitor never
+#    re-syncs (seconds of black on the real PC's AOC). Exported: MWX 7's entries put $mwx7_video on the kernel line.
 set -e
 . /usr/share/grub/grub-mkconfig_lib
 [ -d /sys/firmware/efi ] && [ -d /boot/efi/EFI/MWX7 ] || exit 0
@@ -27,14 +30,16 @@ mwx7=gnulinux-simple-$(grub_get_device_id "${GRUB_DEVICE}") || exit 0
 sed "s/@ESP@/$esp/; s|@MWX7@|$mwx7|" <<'ENTRY'
 set mwx7_windows=
 set mwx7_quick=
+set mwx7_video=
 if search --no-floppy --fs-uuid --set=mwx7_esp @ESP@; then
   set mwx7_env=($mwx7_esp)/EFI/MWX7/mwx7.env
   set mwx7_armed=0
   set mwx7_tries=0
   unset mwx7_next
   if [ -f $mwx7_env ]; then
-    load_env -f $mwx7_env mwx7_armed mwx7_tries mwx7_next
+    load_env -f $mwx7_env mwx7_armed mwx7_tries mwx7_next mwx7_video
   fi
+  export mwx7_video
   if [ -f ($mwx7_esp)/EFI/Microsoft/Boot/bootmgfw.efi ]; then
     set mwx7_windows=1
   fi
