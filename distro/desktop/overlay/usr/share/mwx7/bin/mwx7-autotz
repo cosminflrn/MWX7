@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Set the time zone automatically (Settings -> Date & time), like Windows: where the PC is, from its internet address.
-On when ~/.config/mwx7/auto-timezone exists (off by default: the address goes to a lookup service).
+On by default, as on Windows; off when ~/.config/mwx7/auto-timezone-off exists (the switch in Settings writes it). A
+VPN or a phone hotspot can make the services guess another country: then the person switches it off.
 
   mwx7-autotz           in the session (Wayfire autostart): at sign-in once online, then every 3 hours, so a laptop
                         that travelled follows; does nothing while the setting is off
@@ -16,7 +17,7 @@ import sys
 import time
 import urllib.request
 
-FLAG = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'mwx7', 'auto-timezone')
+OFF = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'mwx7', 'auto-timezone-off')
 SERVICES = [  # (url, where the zone is in its JSON)
     ('https://ipinfo.io/json', ('timezone',)),
     ('https://ipwho.is/', ('timezone', 'id')),
@@ -64,13 +65,18 @@ def apply_once():
     return zone
 
 
+def enabled():
+    """On by default; off only when switched off in Settings."""
+    return not os.path.exists(OFF)
+
+
 def main(argv):
     if '--now' in argv:
         zone = apply_once()
         print(zone or '')
         return 0 if zone else 1
     while True:
-        if os.path.exists(FLAG):
+        if enabled():
             # Right after sign-in the network may still be coming up: every 30 s for up to 10 minutes.
             for _ in range(20):
                 try:

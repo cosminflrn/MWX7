@@ -2225,8 +2225,8 @@ class Settings(Gtk.Application):
         dd.connect('notify::selected', on_zone)
         dd.set_halign(Gtk.Align.START)
         autotz = Gtk.CheckButton(label='Set the time zone automatically (from where the PC connects to the internet)')
-        autotz_flag = os.path.join(CONF_DIR, 'auto-timezone')
-        autotz.set_active(os.path.exists(autotz_flag))
+        autotz_off = os.path.join(CONF_DIR, 'auto-timezone-off')  # on unless switched off (mwx7-autotz)
+        autotz.set_active(not os.path.exists(autotz_off))
         dd.set_sensitive(not autotz.get_active())
 
         def detect_zone():
@@ -2249,14 +2249,14 @@ class Settings(Gtk.Application):
         def on_autotz(b):
             dd.set_sensitive(not b.get_active())
             if b.get_active():
-                os.makedirs(CONF_DIR, exist_ok=True)
-                open(autotz_flag, 'w').close()
-                detect_zone()
-            else:
                 try:
-                    os.remove(autotz_flag)
+                    os.remove(autotz_off)
                 except OSError:
                     pass
+                detect_zone()
+            else:
+                os.makedirs(CONF_DIR, exist_ok=True)
+                open(autotz_off, 'w').close()
                 status.set_label('')
         autotz.connect('toggled', on_autotz)
         p.append(autotz)

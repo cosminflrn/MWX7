@@ -2,6 +2,10 @@
 
 Derived from the git history. Newest first.
 
+## v1.23.4
+- The time zone is set automatically by default, as on Windows (Settings -> Date & time to switch it off, for example
+  behind a VPN that shows another country)
+
 ## v1.23.3
 - Settings -> Date & time: "Set the time zone automatically", from where the PC connects to the internet, checked at
   sign-in and every 3 hours (off by default: the internet address goes to a lookup service)

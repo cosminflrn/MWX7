@@ -8,6 +8,7 @@ import importlib.util
 import os
 import sys
 import unittest
+import unittest.mock
 
 BIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'desktop', 'overlay', 'usr', 'share', 'mwx7', 'bin')
 loader = importlib.machinery.SourceFileLoader('autotz', os.path.join(BIN, 'mwx7-autotz'))
@@ -25,6 +26,16 @@ def answers(**by_host):
                 return value
         raise OSError('offline')
     return fetch
+
+
+class Default(unittest.TestCase):
+    def test_on_unless_switched_off(self):
+        import tempfile
+        d = tempfile.mkdtemp()
+        with unittest.mock.patch.object(A, 'OFF', os.path.join(d, 'auto-timezone-off')):
+            self.assertTrue(A.enabled())  # a new account, or one that never touched the switch
+            open(A.OFF, 'w').close()
+            self.assertFalse(A.enabled())
 
 
 class Detect(unittest.TestCase):
