@@ -2,6 +2,10 @@
 
 Derived from the git history. Newest first.
 
+## v1.23.3
+- Settings -> Date & time: "Set the time zone automatically", from where the PC connects to the internet, checked at
+  sign-in and every 3 hours (off by default: the internet address goes to a lookup service)
+
 ## v1.23.2
 - The clock is right next to Windows: MWX 7 reads the PC's clock in local time, as Windows keeps it (it showed the time
   2 hours ahead in Bucharest), and sets the time from the internet by itself

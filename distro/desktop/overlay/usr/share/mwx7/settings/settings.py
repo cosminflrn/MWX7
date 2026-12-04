@@ -2224,6 +2224,42 @@ class Settings(Gtk.Application):
                              else 'Could not change the time zone: ' + (r.stderr.strip() or 'not allowed'))
         dd.connect('notify::selected', on_zone)
         dd.set_halign(Gtk.Align.START)
+        autotz = Gtk.CheckButton(label='Set the time zone automatically (from where the PC connects to the internet)')
+        autotz_flag = os.path.join(CONF_DIR, 'auto-timezone')
+        autotz.set_active(os.path.exists(autotz_flag))
+        dd.set_sensitive(not autotz.get_active())
+
+        def detect_zone():
+            status.set_label('Finding the time zone…')
+
+            def work():
+                r = subprocess.run(['/usr/share/mwx7/bin/mwx7-autotz', '--now'], capture_output=True, text=True)
+                zone = r.stdout.strip()
+
+                def done():
+                    if zone in zones:
+                        dd.set_selected(zones.index(zone))
+                        status.set_label(f'Time zone: {zone}, found from your internet address.')
+                    else:
+                        status.set_label('Could not find the time zone. Is the PC online? It tries again by itself.')
+                    return False
+                GLib.idle_add(done)
+            threading.Thread(target=work, daemon=True).start()
+
+        def on_autotz(b):
+            dd.set_sensitive(not b.get_active())
+            if b.get_active():
+                os.makedirs(CONF_DIR, exist_ok=True)
+                open(autotz_flag, 'w').close()
+                detect_zone()
+            else:
+                try:
+                    os.remove(autotz_flag)
+                except OSError:
+                    pass
+                status.set_label('')
+        autotz.connect('toggled', on_autotz)
+        p.append(autotz)
         p.append(dd)
         p.append(status)
         dst = note('')
