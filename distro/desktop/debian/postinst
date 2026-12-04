@@ -102,6 +102,19 @@ if [ -f /etc/mwx7/installed ] && grep -q '^GRUB_DEFAULT=saved' /etc/default/grub
     -e 's/^GRUB_CMDLINE_LINUX="loglevel=3 vt.global_cursor_default=0"$/GRUB_CMDLINE_LINUX=""/' /etc/default/grub
   rm -f /boot/grub/grubenv
 fi
+# 1.23.2: next to Windows the hardware clock holds local time (Windows' way); MWX 7 took it for UTC and showed the
+# time 2 hours ahead (real PC). Read as local time from now on, the system clock reread from it at once
+# (--adjust-system-clock), and network time on (systemd-timesyncd, new dependency). Once; Windows is not changed.
+if [ -f /etc/mwx7/installed ] && [ ! -f /var/lib/mwx7/clock-local ] &&
+   [ -f /boot/efi/EFI/Microsoft/Boot/bootmgfw.efi ]; then
+  if ! grep -qx LOCAL /etc/adjtime 2>/dev/null; then
+    timedatectl set-local-rtc 1 --adjust-system-clock >/dev/null 2>&1 || printf '0.0 0 0.0\n0\nLOCAL\n' > /etc/adjtime
+  fi
+  mkdir -p /var/lib/mwx7 && : > /var/lib/mwx7/clock-local
+fi
+if [ -f /etc/mwx7/installed ] && [ ! -f /var/lib/mwx7/ntp-on ] && command -v timedatectl >/dev/null; then
+  timedatectl set-ntp true >/dev/null 2>&1 && { mkdir -p /var/lib/mwx7 && : > /var/lib/mwx7/ntp-on; }
+fi
 # 1.23: the kernel sets the screen mode the logon screen measured ($mwx7_video, filled in by the boot menu), so the
 # splash already runs in it. Added to MWX 7's own kernel line once; update-grub below writes it into the menu.
 if [ -f /etc/mwx7/installed ] &&

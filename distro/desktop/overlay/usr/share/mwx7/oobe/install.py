@@ -667,6 +667,10 @@ def copy(mode, disk, gib=None):
     if mode == 'alongside' or (mode == 'free' and esp and not own_esp and
                                os.path.exists(f'{TARGET}/boot/efi/EFI/Microsoft/Boot/bootmgfw.efi')):
         ensure_windows_entry(esp)
+    # Next to Windows the PC's hardware clock holds local time (Windows' way). MWX 7 reads it the same way, else it took
+    # it for UTC and showed the time 2 hours ahead in Bucharest (real PC, Dec 2026). Windows itself is not changed.
+    if os.path.exists(f'{TARGET}/boot/efi/EFI/Microsoft/Boot/bootmgfw.efi'):
+        write('etc/adjtime', ADJTIME_LOCAL)
     next_start_mwx7(TARGET)
     say('STEP', 'Keeping a recovery copy')
     store_install_medium(root)
@@ -1209,6 +1213,10 @@ def greetd_config(autologin_user, firstboot=False):
     if autologin_user:
         text += f'\n[initial_session]\ncommand = "/usr/local/bin/mwx7-session"\nuser = "{autologin_user}"\n'
     return text
+
+
+# /etc/adjtime for a hardware clock in local time: drift, last adjust, last calibration, then LOCAL (see hwclock(8)).
+ADJTIME_LOCAL = '0.0 0 0.0\n0\nLOCAL\n'
 
 
 def write(rel, text, mode=0o644):

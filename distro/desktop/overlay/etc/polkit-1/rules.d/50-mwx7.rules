@@ -4,6 +4,10 @@ polkit.addRule(function (action, subject) {
   if (action.id == "org.freedesktop.timedate1.set-timezone" && subject.local && subject.active) {
     return polkit.Result.YES;
   }
+  // Settings -> Date & time: "Set the time automatically" and Sync now (both switch network time on/off).
+  if (action.id == "org.freedesktop.timedate1.set-ntp" && subject.local && subject.active) {
+    return polkit.Result.YES;
+  }
   if (action.id == "org.mwx7.update" && subject.local && subject.active && subject.isInGroup("sudo")) {
     return polkit.Result.YES;
   }

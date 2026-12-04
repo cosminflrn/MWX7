@@ -1,6 +1,6 @@
 # MWX 7 — project status
 
-Current: v1.23.1 (update channel and ISO).
+Current: v1.23.2 (update channel and ISO).
 17 Nov 2026: installed on Cosmin's real work PC next to Windows 11 (GTX 1070, 144 Hz monitor) — works; NVIDIA driver in use.
 
 ## Backlog (next, in priority order)
@@ -9,6 +9,10 @@ Current: v1.23.1 (update channel and ISO).
   (the logon screen measures 144 Hz); from the second start the kernel sets it (mwx7_video in mwx7.env).
 - Real PC, 4 Dec: "Check for firmware updates" failed while online; the screen showed only "Updating lvfs". fwupd 2.0's
   client downloads the metadata itself and the real reason was hidden; v1.23.1 shows it. Next failure: read that line.
+- Real PC clock (4 Dec): 2 h ahead in MWX 7. Windows keeps the hardware clock in local time; MWX 7 read it as UTC and had
+  no network time (systemd-timesyncd is a separate package in Debian 13). v1.23.2: /etc/adjtime LOCAL next to Windows
+  (setup and once by postinst, Windows untouched) and timesyncd. He wanted Windows-style "adjust for DST": automatic by
+  the time zone, the page says when the next change is.
 - Boot menu arrow keys lag on the real PC: Debian's signed GRUB (Secure Boot) redraws a key press into a full-screen
   copy through the card's firmware (efi_gop swap_buffers blits all 1920x1080), slow on the GTX 1070's GOP. Only a lower
   GRUB resolution would help, at the cost of a mode change (monitor re-sync) before the menu. Decision pending.

@@ -2226,7 +2226,106 @@ class Settings(Gtk.Application):
         dd.set_halign(Gtk.Align.START)
         p.append(dd)
         p.append(status)
+        dst = note('')
+        p.append(dst)
+        p.append(section('Time'))
+        now = note('')
+        p.append(now)
+        auto = Gtk.CheckButton(label='Set the time automatically (from the internet)')
+        p.append(auto)
+        sync = Gtk.Button(label='Sync now')
+        sync.set_halign(Gtk.Align.START)
+        p.append(sync)
+        sync_status = note('')
+        p.append(sync_status)
+
+        def props():
+            out = run(['timedatectl', 'show', '-p', 'NTP', '-p', 'NTPSynchronized', '-p', 'CanNTP', '-p', 'Timezone'])
+            return dict(l.split('=', 1) for l in out.splitlines() if '=' in l)
+
+        def refresh():
+            if not p.get_root():
+                return False  # page closed
+            d = props()
+            synced = d.get('NTPSynchronized') == 'yes'
+            now.set_label(time.strftime('%A, %d %B %Y, %H:%M:%S') + '   ·   ' +
+                          ('synchronized with the internet' if synced else
+                           'waiting for the internet' if d.get('NTP') == 'yes' else 'set by hand'))
+            dst.set_label(self.dst_text(d.get('Timezone') or cur))
+            return True
+
+        state = props()
+        auto.set_active(state.get('NTP') == 'yes')
+        if state.get('CanNTP') != 'yes':
+            auto.set_sensitive(False)
+            sync.set_sensitive(False)
+            sync_status.set_label('Network time is not installed on this PC; it comes with the next update.')
+
+        def on_auto(b):
+            r = subprocess.run(['timedatectl', 'set-ntp', 'true' if b.get_active() else 'false'],
+                               capture_output=True, text=True)
+            sync.set_sensitive(b.get_active())
+            sync_status.set_label('' if r.returncode == 0 else 'Could not change it: ' + (r.stderr.strip() or 'not allowed'))
+            refresh()
+        auto.connect('toggled', on_auto)
+        sync.set_sensitive(auto.get_active() and state.get('CanNTP') == 'yes')
+
+        def on_sync(_b):
+            # Network time off and on again restarts the time service, which asks a time server at once.
+            sync.set_sensitive(False)
+            sync_status.set_label('Asking a time server…')
+
+            def work():
+                subprocess.run(['timedatectl', 'set-ntp', 'false'], capture_output=True)
+                subprocess.run(['timedatectl', 'set-ntp', 'true'], capture_output=True)
+                ok = False
+                for _ in range(30):
+                    time.sleep(0.5)
+                    if props().get('NTPSynchronized') == 'yes':
+                        ok = True
+                        break
+
+                def done():
+                    sync.set_sensitive(True)
+                    sync_status.set_label('The time is synchronized.' if ok else
+                                          'No time server answered. Is the PC online? It keeps trying by itself.')
+                    refresh()
+                    return False
+                GLib.idle_add(done)
+            threading.Thread(target=work, daemon=True).start()
+        sync.connect('clicked', on_sync)
+        refresh()
+        GLib.timeout_add_seconds(1, refresh)
         return p
+
+    @staticmethod
+    def dst_text(zone, start=None):
+        """Summer/winter time in words: it changes by itself with the time zone (there is nothing to switch on, unlike
+        Windows' "Adjust for daylight saving time"), and when the next change is."""
+        try:
+            from zoneinfo import ZoneInfo
+            from datetime import datetime, timedelta, timezone
+            tz = ZoneInfo(zone)
+        except Exception:
+            return ''
+        t = start or datetime.now(timezone.utc)
+        off = t.astimezone(tz).utcoffset()
+        # The next change: hour by hour for up to 400 days (changes fall on the hour in every zone that has them).
+        for h in range(1, 400 * 24):
+            u = t + timedelta(hours=h)
+            if u.astimezone(tz).utcoffset() != off:
+                lo, hi = u - timedelta(hours=1), u  # down to the minute
+                while hi - lo > timedelta(minutes=1):
+                    mid = lo + (hi - lo) / 2
+                    if mid.astimezone(tz).utcoffset() == off:
+                        lo = mid
+                    else:
+                        hi = mid
+                local = hi.astimezone(tz)
+                ahead = local.utcoffset() > off
+                return ('Summer and winter time change by themselves. Next: '
+                        f"{local.strftime('%-d %B %Y')}, the clock goes {'forward' if ahead else 'back'} one hour.")
+        return 'This time zone has no summer time.'
 
     # ---- Ease of Access ---------------------------------------------------------------------------------------------
     # Text size and cursor size go to GSettings (GTK apps, this one and the shell included, follow them live). High contrast

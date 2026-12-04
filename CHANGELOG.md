@@ -2,6 +2,12 @@
 
 Derived from the git history. Newest first.
 
+## v1.23.2
+- The clock is right next to Windows: MWX 7 reads the PC's clock in local time, as Windows keeps it (it showed the time
+  2 hours ahead in Bucharest), and sets the time from the internet by itself
+- Settings -> Date & time: "Set the time automatically", Sync now, whether the time is synchronized, and when summer or
+  winter time next changes (it changes by itself with the time zone)
+
 ## v1.23.1
 - Settings -> Updates -> Device firmware says why a check failed (fwupd's own message) and asks "Is the PC online?" only
   when the network really was the problem: every failure read that way before
