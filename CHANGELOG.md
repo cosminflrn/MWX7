@@ -2,6 +2,10 @@
 
 Derived from the git history. Newest first.
 
+## v1.23.1
+- Settings -> Updates -> Device firmware says why a check failed (fwupd's own message) and asks "Is the PC online?" only
+  when the network really was the problem: every failure read that way before
+
 ## v1.23.0
 - With an NVIDIA card the boot splash shows from the first second (its driver starts with the system): before, the
   screen stayed black from the boot menu to the logon screen

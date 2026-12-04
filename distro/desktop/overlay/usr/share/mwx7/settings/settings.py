@@ -3789,6 +3789,21 @@ link, link:visited { color: #66ccff; }
         updatable = [d for d in devs.get('Devices', []) if 'updatable' in (d.get('Flags') or [])]
         return waiting, len(updatable), ''
 
+    @staticmethod
+    def fwupd_error_text(out):
+        """fwupdmgr's own error from what it printed, without its progress lines ("Downloading…: 36%", "Idle…: 0%"),
+        terminal colours or its normal messages ("Updating lvfs"). The message is chosen from this line only: the
+        progress lines hold "download", which made every failure read "Is the PC online?" (real PC, Dec 2026)."""
+        lines = []
+        for line in out.splitlines():
+            line = re.sub(r'\x1b\[[0-9;]*m', '', line).strip()
+            if not line or re.match(r'^\S[^:]*?[:…?]+\s*\d+%$', line) or line in ('Updating lvfs', 'Successfully downloaded new metadata:'):
+                continue
+            if line.startswith(('WARNING: UEFI ESP partition', 'See https://github.com/fwupd/fwupd/wiki')):
+                continue
+            lines.append(line)
+        return lines[-1] if lines else ''
+
     def firmware_section(self, p):
         p.append(section('Device firmware'))
         p.append(note('Firmware is the software inside the PC’s own parts: the BIOS/UEFI, SSDs, docking stations, keyboards. '
@@ -3907,8 +3922,8 @@ link, link:visited { color: #66ccff; }
             return False
 
         def finished(verb, what, code, out):
-            last = (out.splitlines() or [''])[-1][:160]
-            low = out.lower()
+            last = self.fwupd_error_text(out)[:160]
+            low = last.lower()
             if code == 0 and verb[0] == 'update':
                 after['msg'] = f'Firmware for {what} is installed. If it asks for a restart, it finishes then.'
                 load()
@@ -3916,7 +3931,8 @@ link, link:visited { color: #66ccff; }
                 load()
             else:
                 busy(False)
-                if any(w in low for w in ('resolve', 'download', 'network', 'offline', 'curl', 'connection')):
+                if any(w in low for w in ('unreachable', 'resolve', 'timed out', 'timeout', 'no route', 'offline',
+                                          'connection refused', 'could not connect')):
                     status.set_label('Could not reach the firmware service. Is the PC online?')
                 elif 'daemon' in low or 'dbus' in low:
                     status.set_label('The firmware service (fwupd) is not running. Try again in a moment.')

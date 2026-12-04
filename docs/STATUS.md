@@ -1,12 +1,14 @@
 # MWX 7 — project status
 
-Current: v1.23.0 (update channel and ISO).
+Current: v1.23.1 (update channel and ISO).
 17 Nov 2026: installed on Cosmin's real work PC next to Windows 11 (GTX 1070, 144 Hz monitor) — works; NVIDIA driver in use.
 
 ## Backlog (next, in priority order)
 - Confirm on the real PC after v1.23 (boot video): splash visible right after the boot menu; no black gap between the
   logon screen and the desktop; no window leftovers. The first start after the update still re-syncs the monitor once
   (the logon screen measures 144 Hz); from the second start the kernel sets it (mwx7_video in mwx7.env).
+- Real PC, 4 Dec: "Check for firmware updates" failed while online; the screen showed only "Updating lvfs". fwupd 2.0's
+  client downloads the metadata itself and the real reason was hidden; v1.23.1 shows it. Next failure: read that line.
 - Boot menu arrow keys lag on the real PC: Debian's signed GRUB (Secure Boot) redraws a key press into a full-screen
   copy through the card's firmware (efi_gop swap_buffers blits all 1920x1080), slow on the GTX 1070's GOP. Only a lower
   GRUB resolution would help, at the cost of a mode change (monitor re-sync) before the menu. Decision pending.
