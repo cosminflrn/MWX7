@@ -1,0 +1,63 @@
+#!/bin/sh
+# mwx7-app <id>: opens one of the MWX 7 web apps (Notepad, Calculator, Paint...) in its own window. Chrome shows the page
+# without any browser around it (--app) and MWX 7's window frame goes around that. It uses the person's own Chrome
+# profile: a separate one stopped at Chrome's first-run Terms of Service with the app window blank behind it. The apps'
+# pages live on their own address (127.0.0.1:47677), so their storage never mixes with websites'. Chrome names each
+# app window after its page (notepad.html...), which is how the dock tells them apart.
+id="${1:?usage: mwx7-app <id>}"
+case "$id" in *[!a-z0-9-]*) echo "mwx7-app: bad app id" >&2; exit 2;; esac
+shift
+# Native apps (GTK 4) replace the web ones as they arrive; the rest still open as pages below.
+[ -f "/usr/share/mwx7/apps/$id.py" ] && exec python3 "/usr/share/mwx7/apps/$id.py" "$@"
+# Each app opens at its size on the web (plus its menu strip).
+case "$id" in
+  about) size=420,470;; calculator) size=260,400;; mediaplayer) size=860,560;; notepad) size=640,480;;
+  paint) size=1120,720;; photos) size=860,620;; stickynotes) size=260,280;; welcome) size=700,520;;
+  mines) size=300,400;; solitaire) size=820,640;; *) size=900,640;;
+esac
+page=$id.html
+[ -e "/usr/share/mwx7/web/$page" ] || page=index.html
+query="app=$id"
+# About shows this PC (processor, memory, disk) and the installed release, which a web page cannot find out itself.
+if [ "$id" = about ]; then
+  query=$(python3 - <<'PY'
+import json, os, shutil, urllib.parse
+def cpu():
+    try:
+        for line in open('/proc/cpuinfo'):
+            if line.startswith('model name'):
+                name = line.split(':', 1)[1]
+                for junk in ('(R)', '(TM)', '(tm)', ' CPU', ' Processor'):
+                    name = name.replace(junk, '')
+                return ' '.join(name.split()) + f' ({os.cpu_count()} threads)'
+    except OSError:
+        pass
+    return f'{os.cpu_count()} threads'
+def mem():
+    for line in open('/proc/meminfo'):
+        if line.startswith('MemTotal'):
+            return f'{int(line.split()[1]) / 1048576:.1f} GB'
+    return ''
+d = shutil.disk_usage('/')
+try:
+    version = open('/usr/share/mwx7/version').read().strip()
+except OSError:
+    version = ''
+info = {'version': version, 'cpu': cpu(), 'memory': mem(),
+        'disk': f'{d.free / 1e9:.0f} GB free of {d.total / 1e9:.0f} GB'}
+print(urllib.parse.urlencode({'app': 'about', 'args': json.dumps({'os': info})}))
+PY
+) || query="app=$id"
+fi
+# Served over http from this PC only (127.0.0.1): Chrome runs a web app's modules and storage reliably there, which it
+# does not promise for file:// pages. The server is the session's (autostart), started here too if it isn't up yet.
+PORT=47677
+if ! python3 -c "import socket; socket.create_connection(('127.0.0.1', $PORT), 0.3)" 2>/dev/null; then
+  setsid python3 -m http.server $PORT --bind 127.0.0.1 --directory /usr/share/mwx7/web >/dev/null 2>&1 < /dev/null &
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    python3 -c "import socket; socket.create_connection(('127.0.0.1', $PORT), 0.3)" 2>/dev/null && break; sleep 0.2
+  done
+fi
+exec google-chrome-stable --ozone-platform=wayland \
+  --app="http://127.0.0.1:$PORT/$page?$query" --class="mwx7-$id" --window-size="$size" \
+  --no-first-run --no-default-browser-check

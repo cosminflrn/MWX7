@@ -1,0 +1,277 @@
+/* Windows: Win7 Aero glass frame + macOS traffic lights */
+
+#windows {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.win {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px 8px;
+  border-radius: 10px 10px 8px 8px;
+  /* Aero recipe: diagonal light streaks + top sheen + an XP-blue tint over a lightly blurred backdrop */
+  background:
+    var(--glass-streaks),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04) 34px, rgba(255, 255, 255, 0) 70px),
+    var(--glass-tint-inactive);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  /* Rings are drawn as box-shadows (smoothly anti-aliased) instead of a 1px border, so curved corners stay crisp. */
+  border: 0;
+  box-shadow:
+    0 0 0 1px rgba(0, 20, 60, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.42),
+    inset 0 1px 0 1px rgba(255, 255, 255, 0.22),
+    var(--shadow-win-inactive);
+  pointer-events: auto;
+  outline: none;
+  transform-origin: center;
+}
+
+.win.active {
+  background:
+    var(--glass-streaks),
+    var(--glass-sheen),
+    var(--glass-tint);
+  box-shadow: var(--glass-ring), var(--shadow-win);
+}
+
+/* While a state change animates (FLIP transform in wm.ts), only paint-cheap properties ease. */
+.win.anim { will-change: transform; }
+
+/* Full screen: the title bar folds away (it merges into the top bar) and the frame disappears. */
+.win.maximized {
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  background: #fff;
+}
+
+.win.maximized .win-body { border-radius: 0; box-shadow: none; }
+.win.maximized .win-titlebar { height: 0; opacity: 0; pointer-events: none; }
+
+.win.dragging .win-body,
+.win.resizing .win-body {
+  pointer-events: none;
+}
+
+/* Title bar */
+.win-titlebar {
+  position: relative;
+  flex: none;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px 0 4px;
+  overflow: hidden;
+  cursor: default;
+  transition: height 0.32s cubic-bezier(0.22, 0.9, 0.24, 1), opacity 0.2s;
+}
+
+.win-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: #000;
+  font-size: 12.5px;
+  pointer-events: none;
+}
+
+/* Win7 caption glow: a soft white plate behind the title text */
+.win-title-text {
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 0 8px;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 12px rgba(255, 255, 255, 0.75), 0 0 18px rgba(255, 255, 255, 0.5);
+}
+
+.win-title-text { isolation: isolate; }
+.win-title-text::before {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.5) 60%, rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.win:not(.active) .win-title { color: rgba(0, 0, 0, 0.62); }
+.win:not(.active) .win-title-text { text-shadow: 0 0 8px rgba(255, 255, 255, 0.7), 0 0 14px rgba(255, 255, 255, 0.4); }
+.win-icon svg, .win-icon img { width: 16px; height: 16px; flex: none; }
+
+/* Traffic lights — on the right, Windows order: minimize (green), full screen (yellow), close (red).
+   Their glyphs are always visible. */
+.win-controls {
+  position: relative;
+  /* Above the resize handles (z 2): while the title bar unfolds after full screen, the top edge handle sat
+     over the lights and swallowed clicks. */
+  z-index: 3;
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 2px 6px 0;
+}
+
+.wc {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -1px 2px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.2);
+  cursor: default;
+  display: grid;
+  place-items: center;
+  color: transparent;
+}
+
+/* Invisible padding so the gaps between the small lights still count as hits. */
+.wc::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; }
+
+.wc-close { background: radial-gradient(circle at 50% 25%, #ff8d86 0, var(--tl-close) 55%, #e0443a 100%); }
+.wc-min { background: radial-gradient(circle at 50% 25%, #8fe99a 0, var(--tl-max) 55%, #1aa52f 100%); }
+.wc-max { background: radial-gradient(circle at 50% 25%, #ffdf8a 0, var(--tl-min) 55%, #df9c12 100%); }
+
+.win:not(.active) .wc { background: radial-gradient(circle at 50% 25%, #f1f3f6, #c9d0d8 75%); }
+.win.fixed .wc-max { opacity: 0.4; pointer-events: none; }
+
+.wc::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 8px 8px;
+  opacity: 0.85;
+}
+
+.win:not(.active) .wc::after { opacity: 0.45; filter: grayscale(1); }
+.wc:hover::after, .wc.is-hover::after { opacity: 1; }
+.wc-close::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.6 1.6l4.8 4.8M6.4 1.6l-4.8 4.8' stroke='%234d0000' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.wc-min::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.3 4h5.4' stroke='%23004d0f' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E"); }
+/* macOS full-screen glyph: two arrowheads pointing to opposite corners */
+.wc-max::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.2 1.2h3.6L1.2 4.8z' fill='%23633800'/%3E%3Cpath d='M6.8 6.8H3.2l3.6-3.6z' fill='%23633800'/%3E%3C/svg%3E"); }
+/* Pressed look without a CSS filter: a filter on the button made Chrome re-composite the window and its
+   glass visibly changed tone for as long as the button was held. */
+.wc:active::after { background-color: rgba(0, 0, 0, 0.16); border-radius: 50%; }
+
+/* Content area: the opaque pane inside the glass, with Win7's dark hairline + light outer edge */
+.win-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(255, 255, 255, 0.35);
+  user-select: text;
+}
+
+/* Genie: one canvas the size of the viewport, above everything but menus */
+.genie-layer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  /* Beneath the dock (99000); runGenie clips it at the shelf's top edge. */
+  z-index: 98900;
+  pointer-events: none;
+}
+.genie-shadow { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; }
+.genie-clip { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; }
+.genie-strip { position: absolute; overflow: hidden; transform-origin: 0 0; will-change: transform; }
+.genie-strip > .win { position: absolute; pointer-events: none; }
+.genie-glass { position: absolute; pointer-events: none; }
+
+
+/* Resize handles */
+.rz { position: absolute; z-index: 2; touch-action: none; }
+.rz-n, .rz-s { left: 8px; right: 8px; height: 6px; cursor: ns-resize; }
+.rz-e, .rz-w { top: 8px; bottom: 8px; width: 6px; cursor: ew-resize; }
+.rz-n { top: -3px; }
+.rz-s { bottom: -3px; }
+.rz-e { right: -3px; }
+.rz-w { left: -3px; }
+.rz-ne, .rz-nw, .rz-se, .rz-sw { width: 14px; height: 14px; }
+.rz-ne { top: -4px; right: -4px; cursor: nesw-resize; }
+.rz-sw { bottom: -4px; left: -4px; cursor: nesw-resize; }
+.rz-nw { top: -4px; left: -4px; cursor: nwse-resize; }
+.rz-se { bottom: -4px; right: -4px; cursor: nwse-resize; }
+.win.maximized .rz { display: none; }
+/* While the title bar fades back in after full screen it is its own stacking layer, so the top edge handle sat above
+   the lights and ate the first click. Handles are inert until the window has settled. */
+.win.anim .rz { pointer-events: none; }
+
+/* Aero Snap preview */
+.snap-preview {
+  position: absolute;
+  z-index: 9000;
+  border-radius: 10px;
+  background: rgba(150, 200, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.15s, transform 0.15s, left 0.15s, top 0.15s, width 0.15s, height 0.15s;
+  pointer-events: none;
+}
+
+.snap-preview.visible { opacity: 1; transform: none; }
+
+/* Sheets (macOS) */
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgba(20, 35, 55, 0.18);
+  display: flex;
+  justify-content: center;
+}
+
+.sheet {
+  align-self: flex-start;
+  width: min(380px, 92%);
+  max-height: 90%;
+  overflow: auto;
+  background: linear-gradient(#fbfcfe, #eef2f8);
+  border: 1px solid #a7b6c9;
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 10px 30px rgba(0, 20, 50, 0.35);
+}
+
+.sheet-form { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.sheet-form label { font-weight: 600; }
+.sheet-input { padding: 6px 8px; border: 1px solid #9fb2c9; border-radius: 6px; font: inherit; outline: none; }
+.sheet-input:focus { box-shadow: var(--focus-ring); border-color: var(--accent); }
+.sheet-hint { color: #6a7a8f; font-size: 12px; }
+.sheet-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.sheet-list { display: flex; flex-direction: column; max-height: 220px; overflow: auto; border: 1px solid #ccd7e4; border-radius: 6px; background: #fff; }
+
+.sheet-file {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: default;
+}
+
+.sheet-file svg { width: 20px; height: 20px; }
+.sheet-file small { color: #7a889a; font-size: 11px; }
+.sheet-file:hover { background: #eaf2fc; }
+.sheet-file.sel { background: var(--accent); color: #fff; }
+.sheet-file.sel small { color: #dce9fb; }

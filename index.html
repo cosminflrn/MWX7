@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="MWX 7 — the dream desktop OS, in your browser." />
+    <meta name="theme-color" content="#0b3f8f" />
+    <title>MWX 7</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <!-- Covers the desktop until the logon screen is up, so it never flashes during boot. -->
+    <div id="curtain" style="position:fixed;inset:0;background:#000;z-index:499999"></div>
+    <div id="app"></div>
+    <noscript>MWX 7 needs JavaScript to boot.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

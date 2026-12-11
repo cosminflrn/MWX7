@@ -1,0 +1,23 @@
+[Default Applications]
+text/plain=mwx7-notepad.desktop
+image/jpeg=mwx7-photos.desktop
+image/png=mwx7-photos.desktop
+image/gif=mwx7-photos.desktop
+image/webp=mwx7-photos.desktop
+image/bmp=mwx7-photos.desktop
+image/tiff=mwx7-photos.desktop
+application/pdf=mwx7-reader.desktop
+text/calendar=mwx7-calendar.desktop
+audio/ogg=mwx7-mediaplayer.desktop
+audio/mpeg=mwx7-mediaplayer.desktop
+audio/flac=mwx7-mediaplayer.desktop
+audio/x-wav=mwx7-mediaplayer.desktop
+audio/mp4=mwx7-mediaplayer.desktop
+audio/x-vorbis+ogg=mwx7-mediaplayer.desktop
+audio/opus=mwx7-mediaplayer.desktop
+inode/directory=mwx7-explorer.desktop
+application/x-ms-dos-executable=mwx7-winrun.desktop
+application/x-msdownload=mwx7-winrun.desktop
+application/x-msi=mwx7-winrun.desktop
+application/vnd.microsoft.portable-executable=mwx7-winrun.desktop
+application/x-dosexec=mwx7-winrun.desktop

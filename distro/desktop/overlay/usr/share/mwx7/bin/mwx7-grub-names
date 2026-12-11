@@ -1,0 +1,37 @@
+#!/bin/sh
+# Boot menu names: "MWX 7" instead of "MWX 7 GNU/Linux", and "Windows" instead of "Windows Boot Manager (on /dev/sda1)".
+# GRUB's own scripts build the names; this patches two lines of them. It runs at build time and after every package
+# change (apt hook), because a GRUB update brings back the stock scripts. Every patched script is checked with sh -n
+# and put back as it was if the check fails, so a mistake here can never stop the system from getting a boot menu.
+patch() {  # patch FILE MARKER SED-SCRIPT
+  F=${GRUBD:+$GRUBD/${1##*/}}; F=${F:-$1}
+  [ -f "$F" ] || return 0
+  grep -q "$2" "$F" && return 0
+  cp -p "$F" "$F.mwx7-orig"
+  sed -i "$3" "$F"
+  if grep -q "$2" "$F" && sh -n "$F"; then
+    unlink "$F.mwx7-orig"
+  else
+    mv -f "$F.mwx7-orig" "$F"
+  fi
+}
+# 10_linux appends " GNU/Linux" to every distributor name except the ones in this case pattern. The name has a space,
+# so it must be quoted inside the pattern (unquoted, the whole script is a syntax error and grub-mkconfig fails).
+patch /etc/grub.d/10_linux '"MWX 7"|Ubuntu' 's/^    Ubuntu|Kubuntu|\*GNU\/Linux)$/    "MWX 7"|Ubuntu|Kubuntu|*GNU\/Linux)/'
+# 10_linux: no "Loading Linux …" / "Loading initial ramdisk …" lines on the black screen between the menu and MWX 7's
+# splash (Debian's own switch, on by default in Ubuntu). "Advanced options" entries still print them.
+patch /etc/grub.d/10_linux '^quiet_boot="1"' 's/^quiet_boot="0"$/quiet_boot="1"/'
+# 30_os-prober: Windows gets a plain name and no "(on /dev/...)" suffix.
+patch /etc/grub.d/30_os-prober 'MWX 7: short Windows name' 's|^  LONGNAME="`echo \${OS} \| cut -d .:. -f 2 \| tr .\^. . .`"$|&\n  # MWX 7: short Windows name\n  onstr_off=; case "${LONGNAME}" in Windows*) LONGNAME=Windows; onstr_off=1 ;; esac|; s|^\t  onstr="\$(gettext_printf "(on %s)" "\${DEVICE}")"$|\t  onstr="$(gettext_printf "(on %s)" "${DEVICE}")"; [ -n "${onstr_off:-}" ] \&\& onstr=""|'
+# ...also in its EFI branch (the one a UEFI PC's Windows takes, indented differently): the boot menu starts Windows by
+# this exact name (etc/grub.d/01_mwx7_safe), and without it the entry was "Windows (on /dev/sda1)".
+patch /etc/grub.d/30_os-prober 'MWX 7: short Windows name (EFI)' 's|^\tonstr="\$(gettext_printf "(on %s)" "\${DEVICE}")"$|\tonstr="$(gettext_printf "(on %s)" "${DEVICE}")"; [ -n "${onstr_off:-}" ] \&\& onstr=""  # MWX 7: short Windows name (EFI)|'
+# ...and no space after the name when there is no "(on ...)": "Windows ", with the space, is not the name GRUB starts.
+patch /etc/grub.d/30_os-prober 'onstr:+ ' 's|menuentry '"'"'$(echo "${LONGNAME} $onstr" \| grub_quote)'"'"'|menuentry '"'"'$(echo "${LONGNAME}${onstr:+ $onstr}" \| grub_quote)'"'"'|g'
+# ...and skips Windows on MWX 7's own EFI partition when 06_mwx7_windows already listed it first (its note in /run).
+patch /etc/grub.d/30_os-prober 'MWX 7: Windows first' 's|^\tDEVICE=\${DEVICE%@\*}$|&\n\t[ -s /run/mwx7-grub-windows ] \&\& [ -x /etc/grub.d/06_mwx7_windows ] \&\& [ "$(echo "${EFIPATH}" \| tr A-Z a-z)" = /efi/microsoft/boot/bootmgfw.efi ] \&\& [ "$(grub-probe --target=fs_uuid --device "${DEVICE}" 2>/dev/null)" = "$(cat /run/mwx7-grub-windows)" ] \&\& continue  # MWX 7: Windows first|'
+# 30_os-prober: when it finds another system it switches the hidden menu on (5 s); without one MWX 7 starts directly.
+patch /etc/grub.d/30_os-prober 'MWX 7: menu with other systems' 's|^quick_boot="0"$|quick_boot="1"  # MWX 7: menu with other systems|; s|^  set timeout=10$|  set timeout=5|'
+# ...for at least 5 seconds (the hidden menu itself waits 1 second for Esc).
+patch /etc/grub.d/30_os-prober 'MWX 7: at least 5 s' 's|^if \[ "\\${timeout}" = 0 \]; then$|if [ "\\${timeout}" -lt 5 ]; then  # MWX 7: at least 5 s|'
+exit 0

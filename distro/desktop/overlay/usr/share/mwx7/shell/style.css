@@ -1,0 +1,338 @@
+/* MWX 7 shell glass. The blur itself comes from Wayfire (blur plugin on layer surfaces); these colours tint it. */
+window.bar, window.dock { background: transparent; }
+
+window.bar .bar-plate {
+  min-height: 28px;
+  padding: 0 10px;
+  /* The glass itself (tint, sheen, streaks) comes from shell.py with the colour chosen in Settings. */
+  border-bottom: 1px solid rgba(0, 25, 80, 0.6);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+  color: #000000;
+  font-family: Selawik, "DejaVu Sans", sans-serif;
+  font-size: 13px;
+}
+window.bar .bar-plate > centerbox { min-height: 28px; }
+/* Black text on a soft white glow, like Windows 7 captions: readable on clear or tinted glass. */
+.app-title { font-weight: 700; padding: 0 6px; text-shadow: 0 0 6px rgba(255, 255, 255, 0.95), 0 0 12px rgba(255, 255, 255, 0.75); }
+.clock { padding: 0 4px; text-shadow: 0 0 6px rgba(255, 255, 255, 0.95), 0 0 12px rgba(255, 255, 255, 0.75); }
+
+menubutton.orb > button, button.flat-ico, menubutton.flat-ico > button {
+  min-height: 0; min-width: 0; padding: 2px 6px;
+  background: none; border: none; box-shadow: none; border-radius: 4px; color: #000000;
+}
+menubutton.orb image { -gtk-icon-size: 22px; }
+menubutton.orb > button:hover, button.flat-ico:hover, menubutton.flat-ico > button:hover { background: rgba(255, 255, 255, 0.45); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
+
+/* The dock: flush with the bottom edge, the frames' glass, top corners rounded, as on the web. */
+.dock-shelf {
+  padding: 0 9px 0;
+  min-height: 64px;
+  border-radius: 14px 14px 0 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 1px 0 1px rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(0, 25, 80, 0.6);
+  border-bottom: none;
+}
+button.dock-item {
+  padding: 0 2px; min-width: 56px; min-height: 0;
+  background: none; border: none; box-shadow: none; border-radius: 8px;
+}
+button.dock-item:hover { background: radial-gradient(circle at 50% 80%, rgba(255, 255, 255, 0.35), transparent 70%); }
+button.dock-item image { -gtk-icon-shadow: 0 2px 3px rgba(0, 0, 0, 0.35); }
+/* Starting an app: the icon hops until its window appears. The class is removed on map, so nothing animates at rest. */
+@keyframes dock-bounce { 0% { transform: translateY(0); } 40% { transform: translateY(-9px); } 70% { transform: translateY(0); } 100% { transform: translateY(0); } }
+button.dock-item.launching image { animation: dock-bounce 0.8s ease-in-out infinite; }
+.run-dot { min-width: 4px; min-height: 4px; margin: 1px 0 3px; border-radius: 2px; background: transparent; }
+button.dock-item.running .run-dot { background: rgba(255, 255, 255, 0.95); box-shadow: 0 0 4px 1px rgba(160, 220, 255, 0.9); }
+
+popover.start > contents {
+  padding: 6px;
+  border-radius: 8px;
+  background: linear-gradient(to bottom, rgba(250, 252, 255, 0.97), rgba(232, 240, 251, 0.96));
+  border: 1px solid rgba(0, 25, 80, 0.45);
+  color: #0b2440;
+}
+button.menu-row { padding: 4px 10px; background: none; border: none; box-shadow: none; border-radius: 4px; }
+button.menu-row:hover { background: linear-gradient(to bottom, #eaf4ff, #cfe6fd); box-shadow: inset 0 0 0 1px #9cc8ef; }
+
+/* Dock Start orb: a soft blue glow, brighter when pointed at. */
+menubutton.dock-orb > button {
+  padding: 0 2px; min-width: 0; min-height: 0;
+  background: none; border: none; box-shadow: none; border-radius: 40px;
+}
+menubutton.dock-orb > button:hover { background: radial-gradient(circle, rgba(120, 210, 255, 0.6), transparent 68%); }
+.dock-sep { min-width: 1px; margin: 12px 3px 6px; background: rgba(255, 255, 255, 0.35); box-shadow: 1px 0 0 rgba(0, 0, 0, 0.15); }
+
+/* Start menu, as on the web (Windows 7): account on the glass, white programs pane, dark glass places pane. */
+popover.startmenu > contents {
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 25, 80, 0.6);
+  box-shadow: 0 10px 30px rgba(0, 10, 30, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  font-family: Selawik, "DejaVu Sans", sans-serif;
+  font-size: 13px;
+}
+.sm-head { padding: 10px 14px 8px; }
+frame.sm-avatar { border-radius: 5px; border: 2px solid rgba(255, 255, 255, 0.9); box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45); }
+frame.sm-avatar > image { border-radius: 3px; }
+.sm-user { font-size: 16px; color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
+.sm-body { margin: 0 8px; }
+.sm-left {
+  min-width: 260px;
+  background: #ffffff;
+  border-radius: 4px 0 0 4px;
+  border: 1px solid rgba(0, 25, 80, 0.45);
+  border-right: none;
+  color: #1a1a1a;
+}
+list.sm-list { background: transparent; padding: 6px; }
+list.sm-list row { padding: 5px 8px; border-radius: 3px; color: #1a1a1a; }
+list.sm-list row:hover, list.sm-list row:selected {
+  background: linear-gradient(to bottom, #eaf4ff, #cfe6fd); box-shadow: inset 0 0 0 1px #9cc8ef; color: #0b2440;
+}
+entry.sm-search {
+  margin: 6px 8px 8px; min-height: 26px; border-radius: 3px;
+  background: #ffffff; border: 1px solid #8fa8c7; color: #1a1a1a; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.sm-right {
+  min-width: 190px; padding: 8px 6px;
+  background: linear-gradient(to bottom, rgba(12, 24, 44, 0.42), rgba(12, 24, 44, 0.58));
+  border: 1px solid rgba(0, 25, 80, 0.45);
+  border-radius: 0 4px 4px 0;
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.25);
+}
+button.sm-place { padding: 5px 10px; background: none; border: none; box-shadow: none; border-radius: 3px; color: #ffffff; }
+button.sm-place label { color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75); }
+button.sm-place:hover {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+.sm-sep { min-height: 1px; margin: 5px 10px; background: rgba(255, 255, 255, 0.28); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
+.sm-foot { padding: 8px 10px 10px; }
+button.sm-power, menubutton.sm-more > button {
+  padding: 3px 10px; min-height: 0; color: #ffffff;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.1) 50%, rgba(0, 0, 0, 0.12) 51%, rgba(255, 255, 255, 0.12));
+  border: 1px solid rgba(0, 20, 50, 0.7); border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+button.sm-power label { color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+.sm-split > button.sm-power { border-radius: 3px 0 0 3px; }
+menubutton.sm-more > button { padding: 3px 4px; border-radius: 0 3px 3px 0; border-left: none; }
+button.sm-power:hover, menubutton.sm-more > button:hover {
+  background: linear-gradient(to bottom, rgba(140, 200, 255, 0.6), rgba(60, 130, 220, 0.45) 50%, rgba(20, 80, 180, 0.5) 51%, rgba(80, 160, 240, 0.5));
+}
+
+/* Status icons in the bar */
+image.tray { -gtk-icon-size: 16px; color: #0b2440; }
+menubutton.tray-btn > button { min-height: 0; min-width: 0; padding: 1px 4px; background: none; border: none; box-shadow: none; border-radius: 6px; color: #0b2440; }
+menubutton.tray-btn > button:hover { background: rgba(255, 255, 255, 0.5); }
+.menu-head { padding: 2px 10px 4px; font-weight: 600; color: #3a587c; }
+button.menu-row > label { padding: 2px 4px; }
+
+/* "Updates ready" before Restart / Shut Down. */
+window.mwx7-power { background: #f7fafd; color: #0b2440; font-family: Selawik, "DejaVu Sans", sans-serif; }
+window.mwx7-power .power-title { font-size: 15px; font-weight: 600; color: #1c4f8f; }
+window.mwx7-power button.suggested-action {
+  color: #ffffff; font-weight: 600; border: 1px solid #154a96; border-radius: 4px; padding: 3px 14px;
+  background: linear-gradient(to bottom, #7fc1ff, #2f7fe0 50%, #1c62c4 51%, #3f93f0);
+}
+
+/* The orb's system menu in the bar, as on the web: frosted glass, text only. */
+popover.sysmenu > contents {
+  padding: 5px 0; min-width: 196px; border-radius: 6px;
+  background: linear-gradient(to bottom, rgba(232, 241, 252, 0.94), rgba(214, 230, 249, 0.93));
+  border: 1px solid rgba(0, 25, 80, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 10, 30, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  font-family: Selawik, "DejaVu Sans", sans-serif; font-size: 13px;
+}
+button.sys-item {
+  padding: 3px 26px 3px 36px; min-height: 0; margin: 0 5px; border-radius: 4px;
+  background: none; border: none; box-shadow: none; color: #111111;
+}
+button.sys-item:hover { background: linear-gradient(to bottom, #6fb0f5, #2f7fe0); color: #ffffff; }
+button.sys-item:hover label { color: #ffffff; }
+.sys-sep { min-height: 1px; margin: 4px 10px; background: rgba(0, 25, 80, 0.18); }
+
+/* The clock's calendar flyout, as on the web. */
+menubutton.clock-btn > button { min-height: 0; padding: 1px 6px; background: none; border: none; box-shadow: none; border-radius: 4px; }
+menubutton.clock-btn > button:hover, menubutton.clock-btn > button:checked {
+  background: rgba(255, 255, 255, 0.45); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+popover.calflyout > contents {
+  padding: 0; min-width: 286px; border-radius: 6px; background: #ffffff;
+  border: 1px solid rgba(0, 25, 80, 0.5);
+  /* A small shadow: the popup surface grows by the shadow's extent, and a big one reached over the bar's tray icons. */
+  box-shadow: 0 3px 8px rgba(0, 10, 30, 0.3), 0 0 0 2px rgba(170, 200, 235, 0.55);
+  font-family: Selawik, "DejaVu Sans", sans-serif; color: #1a1a1a;
+}
+.cal-head { padding: 14px 18px 10px; border-bottom: 1px solid #dbe5f0; background: linear-gradient(to bottom, #ffffff, #f3f7fc); }
+.cal-time { font-size: 36px; font-weight: 300; color: #1e3f66; }
+.cal-date { font-size: 13px; color: #2a6fc1; }
+.cal-nav { padding: 8px 12px 0; }
+button.cal-title { background: none; border: none; box-shadow: none; padding: 2px 6px; min-height: 0; font-size: 14px; color: #1e3f66; }
+button.cal-title label { font-weight: 600; }
+button.cal-title:hover { background: #eaf4ff; border-radius: 3px; }
+button.cal-arrow { background: none; border: none; box-shadow: none; padding: 2px 6px; min-height: 0; min-width: 0; color: #2a6fc1; border-radius: 3px; }
+button.cal-arrow:hover { background: #d9ecfd; box-shadow: inset 0 0 0 1px #9cc8ef; }
+grid.cal-grid { margin: 6px 12px 8px; }
+label.cal-dow { font-size: 11px; color: #5b7396; padding: 3px 0; }
+label.cal-day { min-width: 34px; min-height: 26px; font-size: 13px; color: #1a1a1a; border: 1px solid transparent; border-radius: 3px; }
+label.cal-day.other { color: #aeb8c6; }
+label.cal-day.today {
+  background: linear-gradient(to bottom, #d9ecfd, #a9d1f8); border-color: #5a9ee0; color: #0b2440; font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+/* A dot under a day that has an event in Calendar (the .ics in ~/.local/share/mwx7). */
+label.cal-day.hasev { background-image: radial-gradient(circle at 50% 86%, #2a6fc1 0, #2a6fc1 2px, rgba(42, 111, 193, 0) 2.6px); }
+label.cal-day.today.hasev { background-image: radial-gradient(circle at 50% 86%, #2a6fc1 0, #2a6fc1 2px, rgba(42, 111, 193, 0) 2.6px), linear-gradient(to bottom, #d9ecfd, #a9d1f8); }
+label.cal-day.other.hasev { opacity: .8; }
+button.cal-link { background: none; border: none; box-shadow: none; color: #2a6fc1; padding: 2px 6px; min-height: 0; }
+button.cal-link:hover { text-decoration: underline; }
+
+/* Aero Peek over a dock icon: the app's windows on a light glass card. */
+popover.peek > contents {
+  padding: 6px; min-width: 220px; border-radius: 8px;
+  background: linear-gradient(to bottom, rgba(240, 247, 255, 0.95), rgba(214, 230, 249, 0.94));
+  border: 1px solid rgba(0, 25, 80, 0.5);
+  box-shadow: 0 8px 22px rgba(0, 10, 30, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  font-family: Selawik, "DejaVu Sans", sans-serif; font-size: 13px; color: #0b2440;
+}
+.peek-head { font-weight: 600; padding: 2px 8px 4px; color: #1e3f66; }
+button.peek-item { padding: 5px 8px; min-height: 0; border-radius: 4px; background: none; border: none; box-shadow: none; color: #0b2440; }
+button.peek-item:hover { background: linear-gradient(to bottom, #eaf4ff, #cfe6fd); box-shadow: inset 0 0 0 1px #9cc8ef; }
+.peek-min { color: #6a7f99; font-size: 11px; }
+
+/* Search, as on the web: a glass box near the top over a lightly dimmed desktop. */
+window.search-overlay { background: rgba(5, 15, 30, 0.10); }
+.sp-box {
+  margin-top: 140px; min-width: 640px; border-radius: 12px;
+  background: linear-gradient(to bottom, rgba(244, 249, 255, 0.95), rgba(218, 233, 250, 0.94));
+  border: 1px solid rgba(0, 25, 80, 0.6);
+  box-shadow: 0 24px 70px rgba(0, 10, 30, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  font-family: Selawik, "DejaVu Sans", sans-serif; color: #000000;
+}
+.sp-bar { padding: 12px 16px; }
+text.sp-input { font-size: 22px; font-weight: 300; color: #000000; background: none; }
+list.sp-results { background: none; padding: 4px 6px 8px; border-top: 1px solid rgba(255, 255, 255, 0.6); }
+list.sp-results > row { padding: 0; border-radius: 6px; }
+.sp-row { padding: 4px 10px; }
+.sp-row-title { font-size: 14px; }
+.sp-row-sub { color: #26364a; font-size: 12px; }
+.sp-group { padding: 8px 10px 3px; font-size: 11px; font-weight: 600; color: #1d2b3c; }
+.sp-empty { padding: 14px; color: #26364a; }
+list.sp-results > row:selected {
+  background: linear-gradient(rgba(255, 255, 255, 0.7), rgba(200, 230, 255, 0.4) 49%, rgba(120, 190, 250, 0.4) 51%, rgba(180, 220, 255, 0.55));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 0 0 1px rgba(30, 90, 170, 0.55);
+  color: #000000;
+}
+
+/* The app's name in the bar opens its menu. */
+menubutton.app-btn > button { min-height: 0; padding: 1px 4px; background: none; border: none; box-shadow: none; border-radius: 4px; }
+menubutton.app-btn > button:hover, menubutton.app-btn > button:checked {
+  background: rgba(255, 255, 255, 0.45); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+/* A full-screen window's traffic lights in the bar (its frame is gone): the window frames' glossy lights. */
+.bar-wc { margin-left: 4px; margin-right: 2px; }
+.bar-wc button.wc { min-width: 13px; min-height: 13px; padding: 0; border-radius: 999px; border: 1px solid rgba(0, 0, 0, .28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55); }
+.bar-wc button.wc-min { background-image: radial-gradient(circle at 50% 25%, #8fe99a 0, #28c840 55%, #1aa52f 100%); }
+.bar-wc button.wc-max { background-image: radial-gradient(circle at 50% 25%, #ffdf8a 0, #febc2e 55%, #df9c12 100%); }
+.bar-wc button.wc-close { background-image: radial-gradient(circle at 50% 25%, #ff8d86 0, #ff5f57 55%, #e0443a 100%); }
+.bar-wc button.wc:hover { filter: brightness(1.12); }
+
+/* Logging off / Shutting down: MWX 7 blue, as the concept's screens. */
+window.goodbye { background: radial-gradient(circle at 50% 40%, #2d6fc4, #123f7e 55%, #071e45); }
+window.goodbye .goodbye-text { color: #ffffff; font-size: 22px; font-weight: 300; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+window.goodbye spinner { color: #ffffff; }
+
+/* Aero Peek: a picture per window, its title above it. */
+button.peek-item { padding: 6px 8px 8px; }
+.peek-title { font-size: 12px; color: #0b2440; }
+.peek-pic { border-radius: 3px; }
+
+/* "All Programs" / "Back" at the foot of the Start menu's program list, as in Windows 7. */
+list.sm-list row.sm-grouprow, list.sm-list row.sm-grouprow:hover { background: none; box-shadow: none; padding: 6px 8px 2px; }
+.sm-group { font-size: 12px; font-weight: 600; color: #1e3f66; }
+.sm-group-line { min-height: 1px; background: #c5d5e8; }
+.sm-sub { font-size: 11px; color: #6a7a90; }
+list.sm-list row:selected .sm-sub { color: #3d5a80; }
+.sm-calc { font-size: 18px; font-weight: 300; color: #0b2440; }
+.sm-empty { padding: 10px 8px; color: #5b6b80; }
+list.sm-list row.sm-allprogs { margin-top: 4px; border-top: 1px solid #d8e0ea; border-radius: 0 0 3px 3px; font-weight: 600; color: #1e3f66; }
+.menu-sep { min-height: 1px; margin: 4px 8px; background: #d8e0ea; }
+window.winmenu-layer { background: transparent; }
+/* The window menu card (right-click on a title bar): the same glass card as the bar's menus. */
+.winmenu-card { min-width: 170px; padding: 4px; border-radius: 6px; border: 1px solid rgba(20, 50, 90, 0.35);
+  background: rgba(250, 252, 255, 0.97); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28); }
+
+/* Volume flyout, Windows 7 style. */
+.vol-title { font-weight: 600; color: #1e3f66; }
+.vol-level { color: #33475f; font-feature-settings: "tnum"; }
+scale.vol-scale trough { min-width: 6px; border-radius: 3px; background: #d5dde8; border: 1px solid #a9b9cf; }
+scale.vol-scale highlight { border-radius: 3px; background: linear-gradient(to right, #6fb0f5, #2f7fe0); }
+scale.vol-scale slider { min-width: 18px; min-height: 10px; border-radius: 3px; border: 1px solid #5f7fa8;
+  background: linear-gradient(to bottom, #ffffff, #dfe8f3); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+togglebutton.vol-mute, button.vol-mute { min-width: 34px; min-height: 30px; padding: 0; border-radius: 4px; }
+togglebutton.vol-mute:checked image { color: #c0392b; }
+button.vol-link { background: none; border: none; box-shadow: none; color: #1a5fb4; padding: 2px 6px; }
+button.vol-link:hover label { text-decoration: underline; }
+
+/* The bar's emblem (not a button) and the focused app's menus beside its name. */
+box.orb { padding: 0 4px 0 6px; }
+.app-menus popovermenubar { background: none; }
+.app-menus popovermenubar > item { padding: 2px 9px; border-radius: 4px; color: #0b2440; }
+.app-menus popovermenubar > item:hover, .app-menus popovermenubar > item:selected {
+  background: rgba(255, 255, 255, 0.45); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
+
+/* Battery / brightness flyout */
+scale.bright-scale trough { min-height: 6px; border-radius: 3px; background: #d5dde8; border: 1px solid #a9b9cf; }
+scale.bright-scale highlight { border-radius: 3px; background: linear-gradient(to bottom, #6fb0f5, #2f7fe0); }
+scale.bright-scale slider { min-width: 10px; min-height: 18px; border-radius: 3px; border: 1px solid #5f7fa8;
+  background: linear-gradient(to bottom, #ffffff, #dbe6f3); }
+
+/* Notification center: the bell's unread badge and the flyout's rows (same glass as the volume/network flyouts). */
+label.nc-badge {
+  min-width: 12px; min-height: 12px; padding: 0 3px; margin: -2px -3px 0 0; border-radius: 999px;
+  font-size: 9px; font-weight: 700; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.85);
+  background: radial-gradient(circle at 50% 25%, #ff8d86 0, #ff5f57 55%, #e0443a 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+/* Update icon: a small green dot once the update is downloaded and waits for a restart. */
+label.upd-badge {
+  min-width: 7px; min-height: 7px; margin: 0 -2px 0 0; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.85);
+  background: radial-gradient(circle at 50% 25%, #9be07a 0, #4cb82e 60%, #2f8f1b 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.nc-title { font-weight: 600; color: #0b2440; }
+.nc-time { font-size: 11px; color: #6a7f99; }
+.nc-body { font-size: 12px; color: #33475f; }
+.nc-row button.menu-row { padding: 6px 8px; }
+button.nc-x { min-width: 0; min-height: 0; padding: 4px; background: none; border: none; box-shadow: none; border-radius: 4px; color: #6a7f99; }
+button.nc-x:hover { background: linear-gradient(to bottom, #ff8d86, #e0443a); color: #ffffff; }
+popover.ncflyout switch:checked { background: linear-gradient(to bottom, #6fb0f5, #2f7fe0); border-color: #1c62c4; }
+
+/* Keyboard focus, Aero style: a white inner line and a blue ring with a soft glow (Windows 7's focus rectangle, solid),
+   instead of Adwaita's outline. Only for keyboard focus (:focus-visible), so mouse clicks leave no ring. */
+window button:focus-visible, popover button:focus-visible,
+window menubutton > button:focus-visible, popover menubutton > button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.95), inset 0 0 0 2px #3d85e0, 0 0 6px 1px rgba(90, 170, 255, 0.85);
+}
+window row:focus-visible, popover row:focus-visible, window switch:focus-visible, popover switch:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.95), inset 0 0 0 2px #3d85e0;
+}
+window scale:focus-visible, popover scale:focus-visible { outline: none; }
+window scale:focus-visible slider, popover scale:focus-visible slider {
+  box-shadow: 0 0 0 2px #3d85e0, 0 0 6px 2px rgba(90, 170, 255, 0.85);
+}
+window entry:focus-within, popover entry:focus-within, window searchentry:focus-within, popover searchentry:focus-within {
+  outline: none;
+  box-shadow: 0 0 0 2px #3d85e0, 0 0 6px 1px rgba(90, 170, 255, 0.85);
+}
+
+/* Menus opened from inside the Start menu (Recent items, right-click on a program) inherit its white text. */
+popover.start button.menu-row label { color: #1a1a1a; text-shadow: none; }
+popover.start .sm-sub { color: #6a7a90; text-shadow: none; }
+row.sm-pinsep, list.sm-list row.sm-pinsep:hover { background: none; box-shadow: none; padding: 0 8px; }

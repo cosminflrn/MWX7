@@ -1,0 +1,92 @@
+#!/usr/bin/python3
+"""Set the time zone automatically (Settings -> Date & time), like Windows: where the PC is, from its internet address.
+On by default, as on Windows; off when ~/.config/mwx7/auto-timezone-off exists (the switch in Settings writes it). A
+VPN or a phone hotspot can make the services guess another country: then the person switches it off.
+
+  mwx7-autotz           in the session (Wayfire autostart): at sign-in once online, then every 3 hours, so a laptop
+                        that travelled follows; does nothing while the setting is off
+  mwx7-autotz --now     once, for Settings (Detect now, and when switched on); prints the zone it found
+
+The services answer over HTTPS, one after the other until one gives a time zone this PC knows (timedatectl
+list-timezones). Setting it needs no password: polkit allows set-timezone for the person at the PC (50-mwx7.rules).
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+
+OFF = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'mwx7', 'auto-timezone-off')
+SERVICES = [  # (url, where the zone is in its JSON)
+    ('https://ipinfo.io/json', ('timezone',)),
+    ('https://ipwho.is/', ('timezone', 'id')),
+    ('https://ipapi.co/json/', ('timezone',)),
+]
+
+
+def zone_from(data, path):
+    for key in path:
+        if not isinstance(data, dict):
+            return None
+        data = data.get(key)
+    return data if isinstance(data, str) else None
+
+
+def detect(fetch=None, known=None):
+    """The first time zone a service gives that is in `known`; None when none answers."""
+    fetch = fetch or (lambda url: json.load(urllib.request.urlopen(
+        urllib.request.Request(url, headers={'User-Agent': 'MWX7-autotz', 'Accept': 'application/json'}), timeout=10)))
+    for url, path in SERVICES:
+        try:
+            zone = zone_from(fetch(url), path)
+        except Exception:
+            continue
+        if zone and (known is None or zone in known):
+            return zone
+    return None
+
+
+def known_zones():
+    out = subprocess.run(['timedatectl', 'list-timezones'], capture_output=True, text=True, timeout=10).stdout
+    return set(out.split())
+
+
+def current():
+    return subprocess.run(['timedatectl', 'show', '-p', 'Timezone', '--value'], capture_output=True, text=True,
+                          timeout=10).stdout.strip()
+
+
+def apply_once():
+    """The zone found (set if it differs), or None."""
+    zone = detect(known=known_zones())
+    if zone and zone != current():
+        subprocess.run(['timedatectl', 'set-timezone', zone], capture_output=True, timeout=30)
+    return zone
+
+
+def enabled():
+    """On by default; off only when switched off in Settings."""
+    return not os.path.exists(OFF)
+
+
+def main(argv):
+    if '--now' in argv:
+        zone = apply_once()
+        print(zone or '')
+        return 0 if zone else 1
+    while True:
+        if enabled():
+            # Right after sign-in the network may still be coming up: every 30 s for up to 10 minutes.
+            for _ in range(20):
+                try:
+                    if apply_once():
+                        break
+                except Exception:
+                    pass
+                time.sleep(30)
+        time.sleep(3 * 3600)
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

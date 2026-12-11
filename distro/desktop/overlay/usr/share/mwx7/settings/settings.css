@@ -1,0 +1,74 @@
+/* MWX 7 Settings: light glass sidebar, white content, MWX 7 blue accents (matches Settings on the web). */
+window.mwx7-settings { font-family: Selawik, "DejaVu Sans", sans-serif; color: #1c3150; background: #ffffff; }
+list.nav {
+  min-width: 190px; padding: 10px 6px;
+  background: linear-gradient(to bottom, #eef5fd, #dde9f7);
+  border-right: 1px solid #c3d4e8;
+}
+list.nav row { padding: 5px 8px 5px 6px; border-radius: 3px; margin: 1px 0; color: #1e3287; }
+list.nav row:hover { background: linear-gradient(to bottom, #fafbfd, #ebf3fd); box-shadow: inset 0 0 0 1px #b8d6fb; }
+list.nav row:selected { background: linear-gradient(to bottom, #dcebfc, #c1dbfc); box-shadow: inset 0 0 0 1px #7da2ce; color: #000000; font-weight: 600; }
+.page { padding: 18px 26px 26px; }
+.page-title { font-size: 20px; color: #1e3287; margin-bottom: 2px; }
+.section { font-size: 14px; font-weight: 600; color: #1e4f8c; margin-top: 14px; }
+.note { color: #5b6f86; font-size: 12px; }
+.key { color: #5b6f86; }
+/* Wallpaper and theme tiles: the pale blue selection box of the web Settings around thumbnail and label. */
+flowbox.walls flowboxchild { padding: 6px; border-radius: 3px; }
+flowbox.walls flowboxchild:hover { background: linear-gradient(to bottom, #fafbfd, #ebf3fd); box-shadow: inset 0 0 0 1px #b8d6fb; }
+flowbox.walls flowboxchild:selected { background: linear-gradient(to bottom, #dcebfc, #c1dbfc); box-shadow: inset 0 0 0 1px #7da2ce; color: #000000; }
+.theme-strip { border: 1px solid rgba(0, 0, 0, 0.35); }
+button.swatch { padding: 3px; border-radius: 6px; background: none; border: 1px solid transparent; box-shadow: none; }
+button.swatch:hover { border-color: #9cc8ef; }
+button.swatch.chosen { border: 2px solid #2a6fc1; }
+
+/* MWX 7 title bar for GTK 4 apps, matching the window frames Wayfire draws for other apps. */
+headerbar.mwx7-titlebar {
+  min-height: 30px; padding: 0 8px;
+  background: linear-gradient(to bottom, rgba(232, 242, 252, 0.98) 0%, rgba(206, 226, 248, 0.97) 50%,
+                              rgba(178, 208, 241, 0.97) 51%, rgba(196, 220, 246, 0.98) 100%);
+  border-bottom: 1px solid rgba(40, 80, 130, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.mwx7-title { font-weight: 600; color: #0b2440; text-shadow: 0 0 4px rgba(255, 255, 255, 0.95); }
+button.light {
+  min-width: 13px; min-height: 13px; padding: 0; margin: 0 3px; border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25); box-shadow: inset 0 3px 3px -1px rgba(255, 255, 255, 0.85);
+}
+button.light-close { background: radial-gradient(circle at 50% 75%, #ff7a72, #cc2a21 75%); }
+button.light-min { background: radial-gradient(circle at 50% 75%, #ffd65a, #d9940d 75%); }
+button.light-max { background: radial-gradient(circle at 50% 75%, #7be05e, #219a21 75%); }
+button.light-close:hover { background: radial-gradient(circle at 50% 75%, #ff938c, #e0362c 75%); }
+button.light-min:hover { background: radial-gradient(circle at 50% 75%, #ffe07a, #eba51a 75%); }
+button.light-max:hover { background: radial-gradient(circle at 50% 75%, #93ea78, #2aaf2a 75%); }
+window.mwx7-settings:backdrop button.light { background: radial-gradient(circle at 50% 75%, #dfe2e8, #9ea8b6 75%); }
+/* The buttons that do something lasting (Updates, Account), in MWX 7's glossy blue. */
+window.mwx7-settings button.suggested-action {
+  color: #ffffff; font-weight: 600; border: 1px solid #154a96; border-radius: 4px; padding: 3px 14px;
+  background: linear-gradient(to bottom, #7fc1ff, #2f7fe0 50%, #1c62c4 51%, #3f93f0);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+}
+window.mwx7-settings button.suggested-action:hover { background: linear-gradient(to bottom, #9bd0ff, #4a95ee 50%, #2a72d6 51%, #5aa6f8); }
+window.mwx7-settings .status { font-weight: 600; color: #1c4f8f; }
+/* Storage and Security pages */
+window.mwx7-settings progressbar.usage-bar trough { min-height: 10px; border-radius: 5px; background: #dbe4f0; }
+window.mwx7-settings progressbar.usage-bar progress { min-height: 10px; border-radius: 5px; background: linear-gradient(#6fb1f0, #2f7fd6); }
+window.mwx7-settings progressbar.usage-bar.files-bar progress { background: linear-gradient(#8fd08f, #3f9a3f); }
+window.mwx7-settings progressbar.usage-bar.nearly-full progress { background: linear-gradient(#f08a8a, #c42b3a); }
+window.mwx7-settings .sec-row { padding: 8px 0; border-bottom: 1px solid #dbe4f0; }
+window.mwx7-settings .sec-title { font-weight: 600; }
+window.mwx7-settings .pill { padding: 2px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+window.mwx7-settings .pill.ok { background: #dff2df; color: #2b7a2b; }
+window.mwx7-settings .pill.off { background: #fbe3e3; color: #b0262f; }
+window.mwx7-settings .pill.na { background: #e8edf3; color: #5b6f86; }
+/* Reset MWX 7: the one button that deletes everything, in red glass. */
+window.mwx7-settings button.destructive-action {
+  color: #ffffff; font-weight: 600; border: 1px solid #8e1b1b; box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+  background: linear-gradient(to bottom, #ff9b8f, #e0473a 50%, #c4302a 51%, #e65a4c);
+}
+window.mwx7-settings button.destructive-action:hover { background: linear-gradient(to bottom, #ffb2a8, #ea5a4d 50%, #d23b33 51%, #f06d5f); }
+window.mwx7-settings button.destructive-action:disabled { opacity: 0.55; }
+
+/* Display -> Identify: a big number on each screen for a moment. */
+window.identify { background: rgba(10, 30, 70, 0.78); }
+label.identify-num { font-size: 220px; font-weight: 700; color: #ffffff; text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6); }

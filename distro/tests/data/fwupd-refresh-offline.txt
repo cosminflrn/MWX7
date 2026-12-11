@@ -1,0 +1,6 @@
+Idle?: 0%
+[31m[1mWARNING[0m: UEFI ESP partition not detected or configured
+See https://github.com/fwupd/fwupd/wiki/PluginFlag:esp-not-found for more information.
+Failed to download metadata for lvfs: network is unreachable: Network unreachable
+
+Updating lvfs

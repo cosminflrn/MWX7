@@ -1,0 +1,10 @@
+[Unit]
+Description=MWX 7: the boot splash uses the screen mode the logon screen measured
+Documentation=file:/usr/share/mwx7/bin/mwx7-display-boot
+ConditionPathExists=/etc/mwx7/installed
+
+[Path]
+PathChanged=/var/lib/mwx7/display/modes
+
+[Install]
+WantedBy=multi-user.target

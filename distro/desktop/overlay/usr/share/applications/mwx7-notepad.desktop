@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Notepad
+Comment=Write and save plain text
+Exec=/usr/share/mwx7/bin/mwx7-app notepad %f
+Icon=/usr/share/mwx7/icons/notepad.png
+Categories=Utility;TextEditor;
+Keywords=text;editor;write;note;txt;
+StartupWMClass=org.mwx7.notepad
+MimeType=text/plain;
